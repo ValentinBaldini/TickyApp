@@ -160,5 +160,5 @@ export async function exportExcel(data: {
     type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
   });
   const { saveOrDownload } = await import('../utils/desktop');
-  await saveOrDownload(`control-horas-reporte-${todayISO()}.xlsx`, blob);
+  await saveOrDownload(`ticky-reporte-${todayISO()}.xlsx`, blob);
 }

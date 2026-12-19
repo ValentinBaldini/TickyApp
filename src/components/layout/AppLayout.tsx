@@ -51,7 +51,7 @@ export function AppLayout() {
     <div className="min-h-screen">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-slate-200 bg-white md:flex">
         <div className="flex h-14 items-center border-b border-slate-200 px-4">
-          <span className="text-sm font-bold text-slate-900">Control de Horas</span>
+          <span className="text-sm font-bold text-slate-900">Ticky</span>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           <NavList direction="col" />
@@ -60,7 +60,7 @@ export function AppLayout() {
 
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white md:hidden">
         <div className="flex h-14 items-center px-4">
-          <span className="text-sm font-bold text-slate-900">Control de Horas</span>
+          <span className="text-sm font-bold text-slate-900">Ticky</span>
         </div>
         <div className="overflow-x-auto border-t border-slate-100 px-2 py-2">
           <NavList direction="row" />

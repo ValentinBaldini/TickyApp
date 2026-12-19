@@ -77,7 +77,7 @@ export async function exportBackup(): Promise<void> {
     type: 'application/json',
   });
   const { saveOrDownload } = await import('../utils/desktop');
-  await saveOrDownload(`control-horas-backup-${todayISO()}.json`, blob);
+  await saveOrDownload(`ticky-backup-${todayISO()}.json`, blob);
 }
 
 export async function importBackup(file: File): Promise<{ data: BackupData }> {
@@ -90,7 +90,7 @@ export async function importBackup(file: File): Promise<{ data: BackupData }> {
   }
   const result = backupSchema.safeParse(json);
   if (!result.success) {
-    throw new Error('El archivo no tiene el formato de backup de Control de Horas.');
+    throw new Error('El archivo no tiene el formato de backup de Ticky.');
   }
   return { data: result.data };
 }

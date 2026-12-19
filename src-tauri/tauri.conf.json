@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-"productName": "Control de Horas",
+"productName": "Ticky",
   "version": "1.0.0",
   "identifier": "com.valen.controlhoras",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Control de Horas",
+        "title": "Ticky",
         "width": 1100,
         "height": 800,
         "minWidth": 360,
