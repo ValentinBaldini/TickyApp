@@ -1,9 +1,142 @@
 @import 'tailwindcss';
 
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./assets/fonts/space-grotesk/SpaceGrotesk-Variable.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/inter/Inter-Variable.ttf') format('truetype');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono/JetBrainsMono-Variable.ttf') format('truetype');
+}
+
+@theme inline {
+  --color-canvas: var(--ticky-canvas);
+  --color-surface: var(--ticky-surface);
+  --color-surface-raised: var(--ticky-surface-raised);
+  --color-ink: var(--ticky-ink);
+  --color-ink-muted: var(--ticky-ink-muted);
+  --color-stroke: var(--ticky-stroke);
+  --color-brand: var(--ticky-brand);
+  --color-brand-hover: var(--ticky-brand-hover);
+  --color-brand-contrast: var(--ticky-brand-contrast);
+  --color-activity: var(--ticky-activity);
+  --color-activity-subtle: var(--ticky-activity-subtle);
+  --color-success: var(--ticky-success);
+  --color-success-subtle: var(--ticky-success-subtle);
+  --color-warning: var(--ticky-warning);
+  --color-warning-subtle: var(--ticky-warning-subtle);
+  --color-danger: var(--ticky-danger);
+  --color-danger-subtle: var(--ticky-danger-subtle);
+  --color-info: var(--ticky-info);
+  --color-info-subtle: var(--ticky-info-subtle);
+  --color-focus: var(--ticky-focus);
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-control: var(--ticky-radius-control);
+  --radius-card: var(--ticky-radius-card);
+  --radius-panel: var(--ticky-radius-panel);
+  --shadow-soft: var(--ticky-shadow-soft);
+  --shadow-focus: var(--ticky-focus-shadow);
+  --shadow-raised: var(--ticky-shadow-raised);
+}
+
+@utility border-outline {
+  border-width: var(--ticky-outline-width);
+}
+
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ticky-canvas: #fbf8f3;
+  --ticky-surface: #ffffff;
+  --ticky-surface-raised: #fffdfa;
+  --ticky-ink: #1b1b2f;
+  --ticky-ink-muted: #625f6d;
+  --ticky-stroke: #d8d1c8;
+  --ticky-brand: #ff6b35;
+  --ticky-brand-hover: #e95624;
+  --ticky-brand-contrast: #1b1b2f;
+  --ticky-activity: #287d78;
+  --ticky-activity-subtle: #e1f0ed;
+  --ticky-success: #26734d;
+  --ticky-success-subtle: #e5f2e9;
+  --ticky-warning: #8a5300;
+  --ticky-warning-subtle: #fff1d2;
+  --ticky-danger: #b63e38;
+  --ticky-danger-subtle: #fae8e5;
+  --ticky-info: #3f628f;
+  --ticky-info-subtle: #e8eef8;
+  --ticky-focus: #a83e17;
+  --ticky-focus-shadow: 0 0 0 3px rgb(255 107 53 / 28%);
+  --ticky-radius-control: 1rem;
+  --ticky-radius-card: 1.125rem;
+  --ticky-radius-panel: 1.25rem;
+  --ticky-outline-width: 1.5px;
+  --ticky-shadow-soft: 0 2px 8px rgb(27 27 47 / 7%);
+  --ticky-shadow-raised: 0 5px 16px rgb(27 27 47 / 10%);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ticky-canvas: #171720;
+  --ticky-surface: #22222d;
+  --ticky-surface-raised: #2b2b38;
+  --ticky-ink: #f7f2ec;
+  --ticky-ink-muted: #c3bdc6;
+  --ticky-stroke: #4b4856;
+  --ticky-brand: #ff6b35;
+  --ticky-brand-hover: #ff8559;
+  --ticky-brand-contrast: #1b1b2f;
+  --ticky-activity: #68b9b0;
+  --ticky-activity-subtle: #243d3d;
+  --ticky-success: #80d0a0;
+  --ticky-success-subtle: #263d32;
+  --ticky-warning: #f2c36e;
+  --ticky-warning-subtle: #463922;
+  --ticky-danger: #ff9388;
+  --ticky-danger-subtle: #482d32;
+  --ticky-info: #a3c4f2;
+  --ticky-info-subtle: #2d384b;
+  --ticky-focus: #ff9b75;
+  --ticky-focus-shadow: 0 0 0 3px rgb(255 155 117 / 34%);
+  --ticky-radius-control: 1rem;
+  --ticky-radius-card: 1.125rem;
+  --ticky-radius-panel: 1.25rem;
+  --ticky-outline-width: 1.5px;
+  --ticky-shadow-soft: 0 2px 8px rgb(0 0 0 / 24%);
+  --ticky-shadow-raised: 0 5px 16px rgb(0 0 0 / 34%);
+}
+
 body {
   margin: 0;
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: var(--ticky-canvas);
+  color: var(--ticky-ink);
+  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
 }
