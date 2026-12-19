@@ -1,11 +1,16 @@
-import { Pause, Play, Square } from 'lucide-react';
+import { useState } from 'react';
+import { Pause, Play, Square, Timer } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { formatTimerDuration } from '../../utils/timerDisplay';
+import { LONG_TIMER_WARNING_MS } from '../../utils/timerInteractions';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 export function GlobalTimerSlot() {
-  const { state, busy, actionError, transition } = useGlobalTimer();
+  const { state, drafts, busy, actionError, transition, discardDraft, pendingStart, cancelPendingStart, retryPendingStart } = useGlobalTimer();
+  const [draftToDiscard, setDraftToDiscard] = useState<string | null>(null);
+  const selectedDraft = drafts.find(({ session }) => session.id === draftToDiscard);
 
   return (
     <div
@@ -23,7 +28,7 @@ export function GlobalTimerSlot() {
         </div>
       )}
       {state.status === 'active' && (
-        <section className="rounded-panel border-outline border-stroke bg-surface/95 p-3 shadow-raised backdrop-blur sm:px-4" aria-label="Timer activo">
+        <section id="global-timer" tabIndex={-1} className="rounded-panel border-outline border-stroke bg-surface/95 p-3 shadow-raised backdrop-blur focus-visible:outline-2 focus-visible:outline-focus sm:px-4" aria-label="Timer activo">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
               <span className="grid size-10 shrink-0 place-items-center rounded-control bg-activity-subtle text-activity-ink" aria-hidden="true">
@@ -89,9 +94,53 @@ export function GlobalTimerSlot() {
               </div>
             </div>
           </div>
-          {actionError && <p className="mt-2 text-sm text-danger" role="alert">{actionError}</p>}
+          {state.durationMs >= LONG_TIMER_WARNING_MS && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-control border-outline border-activity/40 bg-activity-subtle px-3 py-2 text-sm text-activity-ink" role="status">
+              <span><Timer aria-hidden="true" className="mr-2 inline size-4" />Este timer lleva más de 8 horas.</span>
+              <Button variant="secondary" size="sm" onClick={() => {
+                const timer = document.getElementById('global-timer');
+                timer?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                timer?.focus();
+              }}>Volver al timer</Button>
+            </div>
+          )}
         </section>
       )}
+      {actionError && <div className="mt-2 rounded-panel border-outline border-danger bg-danger-subtle px-4 py-2 text-sm text-danger shadow-soft" role="alert">{actionError}</div>}
+      {pendingStart?.draftId === null && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-panel border-outline border-warning bg-warning-subtle px-4 py-3 text-sm text-ink" role="status">
+          <span>El borrador se descartó, pero el timer siguiente todavía no pudo iniciarse.</span>
+          <Button size="sm" disabled={busy} onClick={() => void retryPendingStart()}>Reintentar inicio</Button>
+        </div>
+      )}
+      {drafts.map(({ session, ticketCode, ticketTitle, projectName }) => (
+        <section key={session.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-panel border-outline border-stroke bg-surface px-4 py-3 shadow-soft" aria-label={`Borrador del timer ${ticketCode}`}>
+          <div>
+            <p className="font-semibold text-ink">Borrador · {ticketCode}</p>
+            <p className="text-sm text-ink-muted">{ticketTitle ? `${ticketTitle} · ` : ''}{projectName} · {formatTimerDuration(session.accumulatedMs)}</p>
+            {pendingStart?.draftId === session.id && <p className="mt-1 text-xs font-medium text-activity-ink">El timer siguiente empezará al descartar este borrador.</p>}
+          </div>
+          <div className="flex items-center gap-2">
+            {pendingStart?.draftId === session.id && <Button variant="ghost" size="sm" disabled={busy} onClick={cancelPendingStart}>Cancelar inicio siguiente</Button>}
+            <Button variant="danger" size="sm" disabled={busy} onClick={() => setDraftToDiscard(session.id)}>
+              {pendingStart?.draftId === session.id ? 'Descartar y empezar' : 'Descartar borrador'}
+            </Button>
+          </div>
+        </section>
+      ))}
+      <ConfirmDialog
+        open={draftToDiscard !== null}
+        title="¿Descartar el borrador?"
+        description={selectedDraft ? `Se eliminarán ${formatTimerDuration(selectedDraft.session.accumulatedMs)} del timer de ${selectedDraft.ticketCode}. Esta acción no se puede deshacer.${pendingStart?.draftId === selectedDraft.session.id ? ' Después se iniciará el timer que pediste.' : ''}` : undefined}
+        confirmLabel={pendingStart?.draftId === draftToDiscard ? 'Descartar y empezar' : 'Descartar borrador'}
+        danger
+        confirmDisabled={busy}
+        cancelDisabled={busy}
+        onConfirm={() => {
+          if (draftToDiscard) void discardDraft(draftToDiscard).then(() => setDraftToDiscard(null));
+        }}
+        onCancel={() => setDraftToDiscard(null)}
+      />
     </div>
   );
 }

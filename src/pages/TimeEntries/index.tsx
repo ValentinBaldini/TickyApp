@@ -26,6 +26,7 @@ import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
 import { TimeEntryForm } from './TimeEntryForm';
+import { TimerStartButton } from '../../components/layout/TimerStartButton';
 
 const tableHeaders = [
   'Fecha',
@@ -165,11 +166,14 @@ export default function TimeEntriesPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900">Cargas</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Registrá las horas trabajadas por ticket.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">Cargas</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Registrá las horas trabajadas por ticket.
+          </p>
+        </div>
+        <TimerStartButton />
       </div>
 
       {projects.length === 0 ? (

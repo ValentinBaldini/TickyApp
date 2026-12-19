@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { GlobalTimerSlot } from './GlobalTimerSlot';
+import { GlobalTimerProvider } from './GlobalTimerProvider';
 import { TickyBrand } from './TickyBrand';
 
 const navItems = [
@@ -53,7 +54,7 @@ function NavList({ direction }: { direction: 'row' | 'col' }) {
   );
 }
 
-export function AppLayout() {
+function AppLayoutContent() {
   return (
     <div className="min-h-screen bg-canvas text-ink md:flex">
       <a
@@ -100,4 +101,8 @@ export function AppLayout() {
       </div>
     </div>
   );
+}
+
+export function AppLayout() {
+  return <GlobalTimerProvider><AppLayoutContent /></GlobalTimerProvider>;
 }

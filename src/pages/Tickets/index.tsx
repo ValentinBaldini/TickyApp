@@ -9,6 +9,7 @@ import {
   Square,
   Tag,
   Trash2,
+  Timer,
 } from 'lucide-react';
 import { useProjects } from '../../hooks/useProjects';
 import { useTickets } from '../../hooks/useTickets';
@@ -19,6 +20,7 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
+import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { TicketFormModal } from './TicketFormModal';
 
@@ -26,6 +28,7 @@ const PAGE_SIZE = 20;
 
 export default function TicketsPage() {
   const { tickets, loading: ticketsLoading } = useTickets();
+  const { requestStart, state: timerState, busy: timerBusy } = useGlobalTimer();
   const { projects, loading: projectsLoading } = useProjects();
   const navigate = useNavigate();
   const [formOpen, setFormOpen] = useState(false);
@@ -182,6 +185,16 @@ export default function TicketsPage() {
                         <Button
                           variant="ghost"
                           size="sm"
+                          onClick={() => requestStart({ ticketId: ticket.id, projectId: ticket.projectId })}
+                          disabled={!ticket.active || !activeProjects.some((project) => project.id === ticket.projectId) || timerBusy || (timerState.status === 'active' && timerState.session.ticketId === ticket.id)}
+                          aria-label={`Iniciar timer para ${ticket.code}`}
+                        >
+                          <Timer className="h-4 w-4" />
+                          <span className="sr-only">Iniciar timer</span>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => openEdit(ticket)}
                           aria-label={`Editar ${ticket.code}`}
                         >
@@ -247,6 +260,15 @@ export default function TicketsPage() {
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => requestStart({ ticketId: ticket.id, projectId: ticket.projectId })}
+                    disabled={!ticket.active || !activeProjects.some((project) => project.id === ticket.projectId) || timerBusy || (timerState.status === 'active' && timerState.session.ticketId === ticket.id)}
+                    aria-label={`Iniciar timer para ${ticket.code}`}
+                  >
+                    <Timer className="h-4 w-4" />
+                  </Button>
                   <Button
                     variant="ghost"
                     size="sm"

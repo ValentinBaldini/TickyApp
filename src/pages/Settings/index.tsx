@@ -17,9 +17,11 @@ import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
+import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 
 export default function SettingsPage() {
   const { rate, dailyTargetHours, loading } = useDefaultHourlyRate();
+  const { shortcutEnabled, setShortcutEnabled } = useGlobalTimer();
   const [saved, setSaved] = useState(false);
   const [backupDone, setBackupDone] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -36,7 +38,7 @@ export default function SettingsPage() {
       defaultHourlyRate: rate > 0 ? String(rate) : '',
       dailyTargetHours: String(dailyTargetHours),
     });
-  }, [loading, rate, form]);
+  }, [loading, rate, dailyTargetHours, form]);
 
   useEffect(() => {
     if (!saved) return;
@@ -181,6 +183,22 @@ export default function SettingsPage() {
             </p>
           ) : null}
         </form>
+      </Card>
+
+      <Card className="mt-6 max-w-xl p-5">
+        <h2 className="text-sm font-semibold text-slate-900">Atajo del timer</h2>
+        <p className="mt-1 text-sm text-slate-500">
+          Presioná T para detener el timer activo o iniciar el último ticket elegido. Si todavía no elegiste uno, abre el selector.
+        </p>
+        <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
+          <input
+            type="checkbox"
+            checked={shortcutEnabled}
+            onChange={(event) => setShortcutEnabled(event.target.checked)}
+            className="size-4 accent-brand"
+          />
+          Activar atajo de teclado T
+        </label>
       </Card>
 
       <Card className="mt-6 max-w-xl p-5">

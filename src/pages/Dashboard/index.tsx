@@ -38,6 +38,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ChartsSection } from './Charts';
 import { YearlySummary } from './YearlySummary';
 import { MonthlyCalendar } from './MonthlyCalendar';
+import { TimerStartButton } from '../../components/layout/TimerStartButton';
 
 type DashboardTab = 'tickets' | 'projects' | 'calendar' | 'yearly' | 'charts';
 
@@ -188,11 +189,14 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Totales mensuales de tus cargas de horas.
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">Dashboard</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Totales mensuales de tus cargas de horas.
+          </p>
+        </div>
+        <TimerStartButton />
       </div>
 
       {entries.length === 0 ? (

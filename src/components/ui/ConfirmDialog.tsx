@@ -10,6 +10,8 @@ export function ConfirmDialog({
   confirmLabel = 'Confirmar',
   cancelLabel = 'Cancelar',
   danger = false,
+  confirmDisabled = false,
+  cancelDisabled = false,
   onConfirm,
   onCancel,
 }: {
@@ -19,6 +21,8 @@ export function ConfirmDialog({
   confirmLabel?: string;
   cancelLabel?: string;
   danger?: boolean;
+  confirmDisabled?: boolean;
+  cancelDisabled?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -38,7 +42,7 @@ export function ConfirmDialog({
 
     const handleKey = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onCancel();
+        if (!cancelDisabled) onCancel();
         return;
       }
       if (event.key !== 'Tab' || !dialog) return;
@@ -59,14 +63,14 @@ export function ConfirmDialog({
       document.removeEventListener('keydown', handleKey);
       previousFocus?.focus();
     };
-  }, [open, onCancel]);
+  }, [open, onCancel, cancelDisabled]);
 
   if (!open) return null;
 
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/55 p-4"
-      onClick={onCancel}
+      onClick={cancelDisabled ? undefined : onCancel}
     >
       <div
         className="w-full max-w-sm rounded-panel border-outline border-stroke bg-surface p-6 text-ink shadow-raised"
@@ -94,10 +98,10 @@ export function ConfirmDialog({
           </div>
         </div>
         <div className="mt-6 flex justify-end gap-2">
-          <Button variant="secondary" size="sm" onClick={onCancel}>
+          <Button variant="secondary" size="sm" disabled={cancelDisabled} onClick={onCancel}>
             {cancelLabel}
           </Button>
-          <Button variant={danger ? 'danger' : 'primary'} size="sm" onClick={onConfirm}>
+          <Button variant={danger ? 'danger' : 'primary'} size="sm" disabled={confirmDisabled} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </div>
