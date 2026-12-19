@@ -35,6 +35,7 @@
   --color-brand-hover: var(--ticky-brand-hover);
   --color-brand-contrast: var(--ticky-brand-contrast);
   --color-activity: var(--ticky-activity);
+  --color-activity-ink: var(--ticky-activity-ink);
   --color-activity-subtle: var(--ticky-activity-subtle);
   --color-success: var(--ticky-success);
   --color-success-subtle: var(--ticky-success-subtle);
@@ -73,6 +74,7 @@
   --ticky-brand-hover: #e95624;
   --ticky-brand-contrast: #1b1b2f;
   --ticky-activity: #287d78;
+  --ticky-activity-ink: #226b66;
   --ticky-activity-subtle: #e1f0ed;
   --ticky-success: #26734d;
   --ticky-success-subtle: #e5f2e9;
@@ -104,6 +106,7 @@
   --ticky-brand-hover: #ff8559;
   --ticky-brand-contrast: #1b1b2f;
   --ticky-activity: #68b9b0;
+  --ticky-activity-ink: #68b9b0;
   --ticky-activity-subtle: #243d3d;
   --ticky-success: #80d0a0;
   --ticky-success-subtle: #263d32;
@@ -130,6 +133,48 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+@layer components {
+  .ticky-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--ticky-ink);
+  }
+
+  .ticky-table-head {
+    background: var(--ticky-surface-raised);
+    color: var(--ticky-ink-muted);
+  }
+
+  .ticky-table-header-cell {
+    border-bottom: var(--ticky-outline-width) solid var(--ticky-stroke);
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ticky-table-cell {
+    border-bottom: var(--ticky-outline-width) solid var(--ticky-stroke);
+    padding: 0.75rem 1rem;
+    color: var(--ticky-ink);
+  }
+
+  .ticky-table-row {
+    background: var(--ticky-surface);
+    transition: background-color 140ms ease;
+  }
+
+  .ticky-table-body .ticky-table-row:hover {
+    background: var(--ticky-surface-raised);
+  }
+
+  .ticky-table-body .ticky-table-row:last-child .ticky-table-cell {
+    border-bottom: 0;
+  }
 }
 
 h1,

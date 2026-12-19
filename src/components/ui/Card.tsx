@@ -9,7 +9,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <div className={cn('rounded-lg border border-slate-200 bg-white shadow-sm', className)}>
+    <div className={cn('rounded-card border-outline border-stroke bg-surface shadow-soft', className)}>
       {children}
     </div>
   );
