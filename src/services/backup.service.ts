@@ -1,76 +1,31 @@
-import { z } from 'zod';
 import { db, SETTINGS_ID } from '../db/database';
 import { todayISO } from '../utils/dates';
+import { freezeRunningTimersForBackup } from '../utils/timerBackup';
+import { backupSchema, type BackupData } from '../schemas/backup.schema';
 
-const projectRecordSchema = z.object({
-  id: z.string(),
-  name: z.string(),
-  active: z.boolean(),
-  createdAt: z.string(),
-});
-
-const ticketRecordSchema = z.object({
-  id: z.string(),
-  projectId: z.string(),
-  code: z.string(),
-  title: z.string(),
-  active: z.boolean(),
-  createdAt: z.string(),
-});
-
-const timeEntryRecordSchema = z.object({
-  id: z.string(),
-  ticketId: z.string(),
-  date: z.string(),
-  hours: z.number(),
-  hourlyRate: z.number(),
-  description: z.string().optional(),
-  createdAt: z.string(),
-});
-
-const settingsRecordSchema = z.object({
-  id: z.string(),
-  defaultHourlyRate: z.number(),
-  dailyTargetHours: z.number().positive().optional(),
-  updatedAt: z.string(),
-});
-
-const monthlyClosureRecordSchema = z.object({
-  id: z.string(),
-  year: z.number().int().min(1),
-  month: z.number().int().min(1).max(12),
-  closedAt: z.string(),
-});
-
-export const backupSchema = z.object({
-  version: z.union([z.literal(1), z.literal(2)]),
-  exportedAt: z.string(),
-  projects: z.array(projectRecordSchema),
-  tickets: z.array(ticketRecordSchema),
-  timeEntries: z.array(timeEntryRecordSchema),
-  settings: settingsRecordSchema.nullable(),
-  monthlyClosures: z.array(monthlyClosureRecordSchema).optional().default([]),
-});
-
-export type BackupData = z.infer<typeof backupSchema>;
+export { backupSchema } from '../schemas/backup.schema';
+export type { BackupData } from '../schemas/backup.schema';
 
 export async function exportBackup(): Promise<void> {
-  const [projects, tickets, timeEntries, settings, monthlyClosures] = await Promise.all([
+  const [projects, tickets, timeEntries, settings, monthlyClosures, timerSessions] = await Promise.all([
     db.projects.toArray(),
     db.tickets.toArray(),
     db.timeEntries.toArray(),
     db.settings.toArray(),
     db.monthlyClosures.toArray(),
+    db.timerSessions.toArray(),
   ]);
 
+  const exportedAt = new Date().toISOString();
   const data: BackupData = {
-    version: 2,
-    exportedAt: new Date().toISOString(),
+    version: 3,
+    exportedAt,
     projects,
     tickets,
     timeEntries,
     settings: settings.find((setting) => setting.id === SETTINGS_ID) ?? null,
     monthlyClosures,
+    timerSessions: freezeRunningTimersForBackup(timerSessions, exportedAt),
   };
 
   const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -92,17 +47,25 @@ export async function importBackup(file: File): Promise<{ data: BackupData }> {
   if (!result.success) {
     throw new Error('El archivo no tiene el formato de backup de Ticky.');
   }
-  return { data: result.data };
+  return {
+    data: {
+      ...result.data,
+      timerSessions: freezeRunningTimersForBackup(result.data.timerSessions, result.data.exportedAt),
+    },
+  };
 }
 
 export async function replaceAllData(data: BackupData): Promise<void> {
   await db.transaction(
     'rw',
-    db.projects,
-    db.tickets,
-    db.timeEntries,
-    db.settings,
-    db.monthlyClosures,
+    [
+      db.projects,
+      db.tickets,
+      db.timeEntries,
+      db.settings,
+      db.monthlyClosures,
+      db.timerSessions,
+    ],
     async () => {
       await Promise.all([
         db.projects.clear(),
@@ -110,6 +73,7 @@ export async function replaceAllData(data: BackupData): Promise<void> {
         db.timeEntries.clear(),
         db.settings.clear(),
         db.monthlyClosures.clear(),
+        db.timerSessions.clear(),
       ]);
       await Promise.all([
         db.projects.bulkAdd([...data.projects]),
@@ -119,6 +83,7 @@ export async function replaceAllData(data: BackupData): Promise<void> {
           ? db.settings.bulkAdd([data.settings])
           : Promise.resolve(),
         db.monthlyClosures.bulkAdd([...data.monthlyClosures]),
+        db.timerSessions.bulkAdd([...data.timerSessions]),
       ]);
     },
   );

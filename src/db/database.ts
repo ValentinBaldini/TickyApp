@@ -4,6 +4,7 @@ import type { Ticket } from '../types/ticket';
 import type { TimeEntry } from '../types/timeEntry';
 import type { Settings } from '../types/settings';
 import type { MonthlyClosure } from '../types/monthlyClosure';
+import type { TimerSession } from '../types/timerSession';
 import { generateId } from '../utils/id';
 import {
   getOpenAccountingMonth,
@@ -18,6 +19,7 @@ class ControlHorasDatabase extends Dexie {
   timeEntries!: Table<TimeEntry, string>;
   settings!: Table<Settings, string>;
   monthlyClosures!: Table<MonthlyClosure, string>;
+  timerSessions!: Table<TimerSession, string>;
 
   constructor() {
     super('control-horas');
@@ -33,6 +35,14 @@ class ControlHorasDatabase extends Dexie {
       timeEntries: 'id, ticketId, date, createdAt',
       settings: 'id',
       monthlyClosures: 'id, year, month, closedAt',
+    });
+    this.version(3).stores({
+      projects: 'id, name, active, createdAt',
+      tickets: 'id, projectId, code, active, createdAt',
+      timeEntries: 'id, ticketId, date, createdAt',
+      settings: 'id',
+      monthlyClosures: 'id, year, month, closedAt',
+      timerSessions: 'id, ticketId, status, startedAt',
     });
   }
 }
@@ -116,13 +126,24 @@ export async function setTicketActive(id: string, active: boolean): Promise<void
 export async function deleteTicket(
   id: string,
 ): Promise<{ hardDeleted: boolean }> {
-  const hasEntries = (await db.timeEntries.where('ticketId').equals(id).count()) > 0;
-  if (hasEntries) {
-    await db.tickets.update(id, { active: false });
-    return { hardDeleted: false };
-  }
-  await db.tickets.delete(id);
-  return { hardDeleted: true };
+  return db.transaction(
+    'rw',
+    db.tickets,
+    db.timeEntries,
+    db.timerSessions,
+    async () => {
+      const [entryCount, sessionCount] = await Promise.all([
+        db.timeEntries.where('ticketId').equals(id).count(),
+        db.timerSessions.where('ticketId').equals(id).count(),
+      ]);
+      if (entryCount > 0 || sessionCount > 0) {
+        await db.tickets.update(id, { active: false });
+        return { hardDeleted: false };
+      }
+      await db.tickets.delete(id);
+      return { hardDeleted: true };
+    },
+  );
 }
 
 // -------------------------------------------------------------- time entries
