@@ -52,6 +52,7 @@ const timerSessionRecordSchema: z.ZodType<TimerSession> = z.object({
   accumulatedMs: z.number().int().nonnegative().safe(),
   stoppedAt: z.string().nullable(),
   stoppedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  description: z.string().max(500).optional(),
 }).superRefine((session, context) => {
   if (session.status === 'running' && !session.currentSegmentStartedAt) {
     context.addIssue({ code: 'custom', message: 'El timer en marcha no tiene un segmento actual.' });

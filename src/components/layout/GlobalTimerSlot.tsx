@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { Pause, Play, Square, Timer } from 'lucide-react';
+import { Check, Pause, Play, Square, Timer } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { formatTimerDuration } from '../../utils/timerDisplay';
 import { LONG_TIMER_WARNING_MS } from '../../utils/timerInteractions';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { Input } from '../ui/Input';
 
 export function GlobalTimerSlot() {
-  const { state, drafts, busy, actionError, transition, discardDraft, pendingStart, cancelPendingStart, retryPendingStart } = useGlobalTimer();
+  const { state, drafts, busy, actionError, transition, discardDraft, saveDraft, updateDraftDescription, pendingStart, cancelPendingStart, retryPendingStart } = useGlobalTimer();
   const [draftToDiscard, setDraftToDiscard] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState(false);
   const selectedDraft = drafts.find(({ session }) => session.id === draftToDiscard);
 
   return (
@@ -107,21 +109,39 @@ export function GlobalTimerSlot() {
         </section>
       )}
       {actionError && <div className="mt-2 rounded-panel border-outline border-danger bg-danger-subtle px-4 py-2 text-sm text-danger shadow-soft" role="alert">{actionError}</div>}
+      {saveNotice && drafts.length === 0 && <div className="mt-2 rounded-panel border-outline border-success bg-success-subtle px-4 py-2 text-sm text-success shadow-soft" role="status">Carga registrada correctamente.</div>}
       {pendingStart?.draftId === null && (
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-panel border-outline border-warning bg-warning-subtle px-4 py-3 text-sm text-ink" role="status">
-          <span>El borrador se descartó, pero el timer siguiente todavía no pudo iniciarse.</span>
+          <span>La carga anterior ya se resolvió, pero el timer siguiente todavía no pudo iniciarse.</span>
           <Button size="sm" disabled={busy} onClick={() => void retryPendingStart()}>Reintentar inicio</Button>
         </div>
       )}
-      {drafts.map(({ session, ticketCode, ticketTitle, projectName }) => (
-        <section key={session.id} className="mt-2 flex flex-wrap items-center justify-between gap-3 rounded-panel border-outline border-stroke bg-surface px-4 py-3 shadow-soft" aria-label={`Borrador del timer ${ticketCode}`}>
-          <div>
-            <p className="font-semibold text-ink">Borrador · {ticketCode}</p>
-            <p className="text-sm text-ink-muted">{ticketTitle ? `${ticketTitle} · ` : ''}{projectName} · {formatTimerDuration(session.accumulatedMs)}</p>
-            {pendingStart?.draftId === session.id && <p className="mt-1 text-xs font-medium text-activity-ink">El timer siguiente empezará al descartar este borrador.</p>}
-          </div>
-          <div className="flex items-center gap-2">
+      {drafts.map(({ session, ticketCode, ticketTitle, projectName, unavailable }) => (
+        <section key={session.id} className="mt-2 rounded-panel border-outline border-stroke bg-surface px-4 py-3 shadow-soft" aria-label={`Borrador del timer ${ticketCode}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="font-semibold text-ink">Borrador · {ticketCode}</p>
+              <p className="text-sm text-ink-muted">{ticketTitle ? `${ticketTitle} · ` : ''}{projectName} · {formatTimerDuration(session.accumulatedMs)} · USD {session.hourlyRate}/h</p>
+              {unavailable && <p className="mt-1 text-xs text-ink-muted">El ticket o proyecto está inactivo. La carga conservará el ticket original.</p>}
+              {pendingStart?.draftId === session.id && <p className="mt-1 text-xs font-medium text-activity-ink">El timer siguiente empezará después de guardar o descartar este borrador.</p>}
+            </div>
             {pendingStart?.draftId === session.id && <Button variant="ghost" size="sm" disabled={busy} onClick={cancelPendingStart}>Cancelar inicio siguiente</Button>}
+          </div>
+          <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-end">
+            <label className="block text-xs font-medium text-ink-muted">
+              Descripción <span className="font-normal">(opcional)</span>
+              <Input
+                className="mt-1"
+                maxLength={500}
+                value={session.description ?? ''}
+                placeholder="¿En qué trabajaste?"
+                disabled={busy}
+                onChange={(event) => void updateDraftDescription(session.id, event.target.value)}
+              />
+            </label>
+            <Button size="sm" disabled={busy} onClick={() => { setSaveNotice(false); void saveDraft(session.id).then(setSaveNotice); }}>
+              <Check aria-hidden="true" className="size-4" /> Guardar carga
+            </Button>
             <Button variant="danger" size="sm" disabled={busy} onClick={() => setDraftToDiscard(session.id)}>
               {pendingStart?.draftId === session.id ? 'Descartar y empezar' : 'Descartar borrador'}
             </Button>

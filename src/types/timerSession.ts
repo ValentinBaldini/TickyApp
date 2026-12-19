@@ -11,4 +11,5 @@ export type TimerSession = {
   accumulatedMs: number;
   stoppedAt: string | null;
   stoppedDate: string | null;
+  description?: string;
 };

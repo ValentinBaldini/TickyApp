@@ -21,6 +21,7 @@ export type TimerDraftView = {
   ticketCode: string;
   ticketTitle: string;
   projectName: string;
+  unavailable: boolean;
 };
 
 export type GlobalTimerContextValue = {
@@ -41,6 +42,8 @@ export type GlobalTimerContextValue = {
   cancelPendingStart: () => void;
   transition: (action: 'pause' | 'resume' | 'stopToDraft') => Promise<void>;
   discardDraft: (id: string) => Promise<void>;
+  saveDraft: (id: string) => Promise<boolean>;
+  updateDraftDescription: (id: string, description: string) => Promise<void>;
   retryPendingStart: () => Promise<void>;
   setShortcutEnabled: (enabled: boolean) => void;
 };

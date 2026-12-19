@@ -7,6 +7,7 @@ import type { TimerDraftView, GlobalTimerState } from '../../contexts/globalTime
 import { useProjects } from '../../hooks/useProjects';
 import { useTickets } from '../../hooks/useTickets';
 import { timerService } from '../../services/timer.dexie';
+import { timerDraftService } from '../../services/timerDraft.dexie';
 import type { StartTimerInput } from '../../services/timer.service';
 import type { TimerSession } from '../../types/timerSession';
 import { calculateTimerDurationMs } from '../../utils/timerDuration';
@@ -226,6 +227,37 @@ export function GlobalTimerProvider({ children }: { children: ReactNode }) {
     }
   }, [pendingStart, lockAction, unlockAction]);
 
+  const saveDraft = useCallback(async (id: string) => {
+    if (!lockAction()) return false;
+    try {
+      await timerDraftService.saveAsTimeEntry(id);
+      if (pendingStart?.draftId === id) {
+        try {
+          await timerService.start(pendingStart.request);
+          lastRequest.current = pendingStart.request;
+          setPendingStart(null);
+        } catch (error) {
+          setPendingStart({ request: pendingStart.request, draftId: null });
+          setActionError(error instanceof Error ? error.message : 'La carga se guardó, pero no se pudo iniciar el timer solicitado.');
+        }
+      }
+      return true;
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'No se pudo guardar la carga. El borrador sigue disponible.');
+      return false;
+    } finally {
+      unlockAction();
+    }
+  }, [pendingStart, lockAction, unlockAction]);
+
+  const updateDraftDescription = useCallback(async (id: string, description: string) => {
+    try {
+      await timerDraftService.updateDescription(id, description);
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'No se pudo guardar la descripción del borrador.');
+    }
+  }, []);
+
   const setShortcutEnabled = useCallback((enabled: boolean) => {
     setShortcutEnabledState(enabled);
     try { window.localStorage.setItem(SHORTCUT_KEY, String(enabled)); } catch { /* La preferencia sigue activa durante esta sesión. */ }
@@ -284,11 +316,13 @@ export function GlobalTimerProvider({ children }: { children: ReactNode }) {
     cancelPendingStart,
     transition,
     discardDraft,
+    saveDraft,
+    updateDraftDescription,
     retryPendingStart,
     setShortcutEnabled,
   }), [state, snapshot, busy, actionError, pendingStart, switchRequest, startPickerOpen, shortcutEnabled,
     requestStart, openStartPicker, closeStartPicker, confirmSwitch, cancelSwitch, cancelPendingStart,
-    transition, discardDraft, retryPendingStart, setShortcutEnabled]);
+    transition, discardDraft, saveDraft, updateDraftDescription, retryPendingStart, setShortcutEnabled]);
 
   return (
     <GlobalTimerContext.Provider value={contextValue}>
@@ -316,7 +350,7 @@ export function GlobalTimerProvider({ children }: { children: ReactNode }) {
       <ConfirmDialog
         open={switchRequest !== null}
         title="¿Cambiar de timer?"
-        description="El timer actual se detendrá y quedará como borrador. El siguiente empezará cuando descartes ese borrador. El inicio pendiente se conserva mientras esta ventana siga abierta."
+        description="El timer actual se detendrá y quedará como borrador. El siguiente empezará cuando guardes o descartes ese borrador. El inicio pendiente se conserva mientras esta ventana siga abierta."
         confirmLabel="Detener y continuar después"
         cancelLabel="Seguir con el actual"
         onConfirm={() => void confirmSwitch()}

@@ -55,9 +55,10 @@ test('valida sesiones de timer en backups v3', () => {
   const result = backupSchema.parse({
     ...legacyBackup,
     version: 3,
-    timerSessions: [paused],
+    timerSessions: [{ ...paused, status: 'stopped-draft', currentSegmentStartedAt: null, stoppedAt: '2026-12-19T10:05:00.000Z', stoppedDate: '2026-12-19', description: 'Trabajo del timer' }],
   });
-  assert.equal(result.timerSessions[0].status, 'paused');
+  assert.equal(result.timerSessions[0].status, 'stopped-draft');
+  assert.equal(result.timerSessions[0].description, 'Trabajo del timer');
   assert.throws(() => backupSchema.parse({
     ...legacyBackup,
     version: 3,

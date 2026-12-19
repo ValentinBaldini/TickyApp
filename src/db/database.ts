@@ -7,9 +7,8 @@ import type { MonthlyClosure } from '../types/monthlyClosure';
 import type { TimerSession } from '../types/timerSession';
 import { generateId } from '../utils/id';
 import {
-  getOpenAccountingMonth,
+  getAccountingDate,
   monthlyClosureId,
-  moveDateToMonth,
 } from '../utils/monthlyClosures';
 import { todayISO } from '../utils/dates';
 
@@ -159,12 +158,7 @@ export async function createTimeEntry(data: {
     db.timeEntries.toArray(),
     db.monthlyClosures.toArray(),
   ]);
-  const accountingMonth = getOpenAccountingMonth(todayISO(), entries, closures);
-  const accountingDate = moveDateToMonth(
-    data.date,
-    accountingMonth.year,
-    accountingMonth.month,
-  );
+  const accountingDate = getAccountingDate(data.date, todayISO(), entries, closures);
   await assertMonthIsOpen(accountingDate);
   const entry: TimeEntry = {
     id: generateId(),

@@ -53,6 +53,16 @@ export function moveDateToMonth(date: string, year: number, month: number): stri
   return `${monthlyClosureId(year, month)}-${String(day).padStart(2, '0')}`;
 }
 
+export function getAccountingDate(
+  requestedDate: string,
+  today: string,
+  entries: TimeEntry[],
+  closures: MonthlyClosure[],
+): string {
+  const month = getOpenAccountingMonth(today, entries, closures);
+  return moveDateToMonth(requestedDate, month.year, month.month);
+}
+
 export function ticketBelongsToClosedMonth(
   ticket: Ticket,
   entries: TimeEntry[],
