@@ -1,32 +1,53 @@
-# React + TypeScript + Vite
+# Control de Horas
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Aplicación de escritorio para organizar proyectos, tickets y horas trabajadas. Permite consultar totales, exportar reportes a Excel y crear o importar copias de seguridad.
 
-Currently, two official plugins are available:
+La aplicación funciona localmente: no necesita una cuenta ni un servidor. Los datos se guardan en el equipo donde se usa.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Usar la aplicación en Windows
 
-## React Compiler
+### Ejecutar el `.exe` incluido
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+1. Cloná el repositorio o descargalo como ZIP desde GitHub y descomprimilo.
+2. Abrí PowerShell en la carpeta del proyecto.
+3. Ejecutá:
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```powershell
+& ".\dist-exe\Control de Horas.exe"
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+También podés abrir `dist-exe\Control de Horas.exe` desde el Explorador de archivos. No hace falta instalar Node.js ni Rust para usar este ejecutable.
+
+Para clonar el repositorio desde PowerShell:
+
+```powershell
+git clone https://github.com/ValentinBaldini/APP_CONTROL_HORAS.git
+Set-Location APP_CONTROL_HORAS
+& ".\dist-exe\Control de Horas.exe"
+```
+
+El ejecutable está compilado para Windows. Usa Microsoft Edge WebView2; normalmente ya está disponible en Windows 10 y 11. Si la aplicación no abre y Windows indica que falta WebView2, instalá el [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+### Datos y copias de seguridad
+
+Cada persona y cada PC mantienen sus propios datos localmente; clonar o copiar el `.exe` no comparte ni sincroniza la información. Para trasladar datos a otro equipo, en la aplicación abrí **Configuración**, exportá un backup JSON y luego importalo desde **Configuración** en el otro equipo.
+
+## Ejecutar desde el código fuente
+
+Para desarrollo o para generar un ejecutable actualizado, necesitás Node.js LTS, Rust con el toolchain MSVC, Microsoft C++ Build Tools y WebView2. Consultá los [requisitos oficiales de Tauri para Windows](https://v2.tauri.app/start/prerequisites/).
+
+Desde PowerShell, en la carpeta del proyecto:
+
+```powershell
+npm ci
+npm run desktop:dev
+```
+
+Para compilar la aplicación de escritorio:
+
+```powershell
+npm run desktop:build
+& ".\src-tauri\target\release\control-horas.exe"
+```
+
+La compilación genera el ejecutable en `src-tauri\target\release\control-horas.exe`. El comando actual compila el `.exe` sin crear un instalador.
