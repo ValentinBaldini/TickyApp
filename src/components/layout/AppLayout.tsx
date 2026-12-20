@@ -10,6 +10,7 @@ import { cn } from '../../utils/cn';
 import { GlobalTimerSlot } from './GlobalTimerSlot';
 import { GlobalTimerProvider } from './GlobalTimerProvider';
 import { TickyBrand } from './TickyBrand';
+import { useTheme } from '../../hooks/useTheme';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -55,6 +56,8 @@ function NavList({ direction }: { direction: 'row' | 'col' }) {
 }
 
 function AppLayoutContent() {
+  useTheme();
+
   return (
     <div className="min-h-screen bg-canvas text-ink md:flex">
       <a
