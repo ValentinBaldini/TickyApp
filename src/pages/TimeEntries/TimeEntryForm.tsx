@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -23,6 +23,7 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 
 export function TimeEntryForm({
   editing,
@@ -41,6 +42,7 @@ export function TimeEntryForm({
   closures: MonthlyClosure[];
   onDone: () => void;
 }) {
+  const [rateOptionsOpen, setRateOptionsOpen] = useState(false);
   const editingProjectId = useMemo(() => {
     if (!editing) return undefined;
     return tickets.find((ticket) => ticket.id === editing.ticketId)?.projectId;
@@ -107,6 +109,8 @@ export function TimeEntryForm({
     }
   }, [availableTickets, form]);
 
+  const showRateOptions = rateOptionsOpen || Boolean(form.formState.errors.hourlyRate);
+
   const onSubmit = async (values: TimeEntryFormValues) => {
     if (editing && monthIsClosed) {
       form.setError('root', {
@@ -149,9 +153,9 @@ export function TimeEntryForm({
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
-        <div className="lg:col-span-2">
+    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 2xl:grid-cols-[repeat(16,minmax(0,1fr))] 2xl:items-end">
+        <div className="sm:col-span-2 2xl:col-span-3">
           <Field label="Proyecto" error={form.formState.errors.projectId}>
             <Select {...form.register('projectId')}>
               {projectOptions.map((project) => (
@@ -163,7 +167,7 @@ export function TimeEntryForm({
           </Field>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="sm:col-span-2 2xl:col-span-4">
           <Field label="Ticket" error={form.formState.errors.ticketId}>
             <Select {...form.register('ticketId')}>
               {availableTickets.length === 0 ? (
@@ -178,13 +182,13 @@ export function TimeEntryForm({
           </Field>
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="2xl:col-span-2">
           <Field label="Fecha" error={form.formState.errors.date}>
             <Input type="date" {...form.register('date')} />
           </Field>
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="2xl:col-span-2">
           <Field label="Duración" error={form.formState.errors.hours}>
             <Input
               type="text"
@@ -198,50 +202,66 @@ export function TimeEntryForm({
           </Field>
         </div>
 
-        <div className="sm:col-span-2 lg:col-span-2">
-          <Field label="USD/hora" error={form.formState.errors.hourlyRate}>
-            <Input
-              type="number"
-              min="0"
-              step="any"
-              inputMode="decimal"
-              placeholder="Ej: 4.50"
-              {...form.register('hourlyRate')}
-            />
-          </Field>
-        </div>
-
-        <div className="sm:col-span-2 lg:col-span-4">
+        <div className="sm:col-span-2 2xl:col-span-3">
           <Field label="Descripción" error={form.formState.errors.description}>
             <Input placeholder="Opcional" {...form.register('description')} />
           </Field>
         </div>
 
-        <div className="flex items-end sm:col-span-2 lg:col-span-2">
+        <div className="flex items-end sm:col-span-2 2xl:col-span-2">
           <Button
             type="submit"
             disabled={form.formState.isSubmitting || Boolean(editing && monthIsClosed)}
-            className="w-full lg:w-auto"
+            className="w-full"
           >
             {editing ? 'Guardar cambios' : 'Registrar horas'}
           </Button>
         </div>
       </div>
 
+      <div className="border-t border-stroke pt-2">
+        <button
+          type="button"
+          aria-expanded={showRateOptions}
+          onClick={() => setRateOptionsOpen((open) => !open)}
+          className="flex min-h-10 items-center gap-2 rounded-control px-2 text-sm font-medium text-ink-muted hover:bg-surface-raised hover:text-ink focus-visible:outline-2 focus-visible:outline-focus"
+        >
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          Opciones de tarifa
+          <span className="text-xs">USD/hora</span>
+          <ChevronDown aria-hidden="true" className={`size-4 transition-transform ${showRateOptions ? 'rotate-180' : ''}`} />
+        </button>
+        {showRateOptions ? (
+          <div className="mt-2 max-w-xs">
+            <Field label="Tarifa USD/hora" error={form.formState.errors.hourlyRate}>
+              <Input
+                type="number"
+                min="0"
+                step="any"
+                inputMode="decimal"
+                placeholder="Ej: 4.50"
+                {...form.register('hourlyRate')}
+              />
+            </Field>
+            <p className="mt-1 text-xs text-ink-muted">Se completa con la tarifa predeterminada y se guarda en esta carga.</p>
+          </div>
+        ) : null}
+      </div>
+
       {editing && monthIsClosed ? (
-        <p className="text-sm font-medium text-amber-700">
+        <p className="text-sm font-medium text-warning">
           El mes seleccionado está cerrado. Reabrilo desde el Dashboard para guardar cambios.
         </p>
       ) : null}
 
       {dateWillBeAdjusted ? (
-        <p className="text-sm font-medium text-indigo-700">
+        <p className="text-sm font-medium text-info">
           La carga se guardará en la fecha {accountingDate}, dentro del mes abierto vigente.
         </p>
       ) : null}
 
       {form.formState.errors.root ? (
-        <p className="text-sm text-red-600">{form.formState.errors.root.message}</p>
+        <p className="text-sm text-danger">{form.formState.errors.root.message}</p>
       ) : null}
     </form>
   );

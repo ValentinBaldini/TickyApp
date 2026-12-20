@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, FileSpreadsheet, FolderKanban, Loader2, Lock, Pencil, Tag, Trash2 } from 'lucide-react';
+import { ChevronDown, Clock, FileSpreadsheet, FolderKanban, Loader2, Lock, Pencil, Search, SlidersHorizontal, Tag, Trash2 } from 'lucide-react';
 import { useProjects } from '../../hooks/useProjects';
 import { useTickets } from '../../hooks/useTickets';
 import { useTimeEntries } from '../../hooks/useTimeEntries';
@@ -14,6 +14,7 @@ import type { TimeEntry } from '../../types/timeEntry';
 import { calculateEntryTotal } from '../../utils/calculations';
 import { formatHours, formatUsd } from '../../utils/currency';
 import { formatDate } from '../../utils/dates';
+import { groupTimeEntriesByDate } from '../../utils/timeEntryGroups';
 import { isDateInClosedMonth } from '../../utils/monthlyClosures';
 import { collator } from '../../utils/collator';
 import { Badge } from '../../components/ui/Badge';
@@ -109,6 +110,8 @@ export default function TimeEntriesPage() {
   const pageCount = Math.max(1, Math.ceil(sortedEntries.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageEntries = sortedEntries.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageGroups = useMemo(() => groupTimeEntriesByDate(pageEntries), [pageEntries]);
+  const activeFilterCount = [dateFrom, dateTo, filterProjectId, filterTicketId, descriptionQuery.trim()].filter(Boolean).length;
 
   const totals = useMemo(() => {
     let hours = 0;
@@ -157,7 +160,7 @@ export default function TimeEntriesPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-24 text-slate-500">
+      <div className="flex items-center justify-center py-24 text-ink-muted">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
         Cargando cargas…
       </div>
@@ -168,8 +171,8 @@ export default function TimeEntriesPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">Cargas</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <h1 className="font-display text-2xl font-bold text-ink">Cargas</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             Registrá las horas trabajadas por ticket.
           </p>
         </div>
@@ -191,17 +194,17 @@ export default function TimeEntriesPage() {
         <EmptyState
           icon={<Tag className="h-10 w-10" />}
           title="Todavía no hay tickets."
-          description="Creá el primer ticket de un proyecto para empezar a cargar horas."
+          description="Creá un ticket en un proyecto para empezar a cargar horas."
           action={
-            <Button variant="secondary" onClick={() => navigate('/tickets')}>
-              Ir a Tickets
+            <Button onClick={() => navigate('/tickets')}>
+              Crear ticket
             </Button>
           }
         />
       ) : (
         <>
-          <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold text-slate-900">
+          <Card className="p-4 sm:p-5">
+            <h2 className="mb-4 font-display text-base font-semibold text-ink">
               Registrar horas
             </h2>
             <TimeEntryForm
@@ -217,11 +220,11 @@ export default function TimeEntriesPage() {
 
           <div className="mt-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold text-slate-900">
+              <h2 className="font-display text-lg font-semibold text-ink">
                 Historial de cargas
               </h2>
               {entries.length > 0 && (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   {filteredEntries.length} de {entries.length}{' '}
                   {filteredEntries.length === 1 ? 'carga' : 'cargas'} — {formatHours(totals.hours)} ·{' '}
                   {formatUsd(totals.total)}
@@ -237,8 +240,24 @@ export default function TimeEntriesPage() {
               />
             ) : (
               <>
-                <Card className="mb-4 p-4">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Card className="mb-4 overflow-hidden">
+                  <div className="flex flex-col gap-3 p-3 sm:flex-row sm:items-end">
+                    <div className="sm:min-w-48 sm:flex-1">
+                      <Field label="Buscar descripción">
+                        <div className="relative">
+                          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" />
+                          <Input className="pl-9" value={descriptionQuery} onChange={(event) => { setDescriptionQuery(event.target.value); setPage(1); }} placeholder="Buscar en cargas" />
+                        </div>
+                      </Field>
+                    </div>
+                    <details className="group sm:ml-auto">
+                      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-center gap-2 rounded-control border-outline border-stroke bg-surface px-3 text-sm font-semibold text-ink shadow-soft hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-focus [&::-webkit-details-marker]:hidden">
+                        <SlidersHorizontal aria-hidden="true" className="size-4" />
+                        Filtros
+                        {activeFilterCount > 0 ? <span className="rounded-full bg-brand px-2 py-0.5 text-xs text-brand-contrast">{activeFilterCount}</span> : null}
+                        <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
+                      </summary>
+                      <div className="mt-3 grid gap-3 border-t border-stroke pt-3 sm:grid-cols-2 lg:grid-cols-3">
                     <Field label="Desde">
                       <Input type="date" value={dateFrom} onChange={(event) => { setDateFrom(event.target.value); setPage(1); }} />
                     </Field>
@@ -257,9 +276,6 @@ export default function TimeEntriesPage() {
                         {filterTickets.map((ticket) => <option key={ticket.id} value={ticket.id}>{ticket.code} — {ticket.title}</option>)}
                       </Select>
                     </Field>
-                    <Field label="Descripción">
-                      <Input value={descriptionQuery} onChange={(event) => { setDescriptionQuery(event.target.value); setPage(1); }} placeholder="Buscar texto" />
-                    </Field>
                     <Field label="Orden">
                       <div className="flex gap-2">
                         <Select value={sortField} onChange={(event) => { setSortField(event.target.value as SortField); setPage(1); }}>
@@ -275,13 +291,27 @@ export default function TimeEntriesPage() {
                         </Select>
                       </div>
                     </Field>
+                    {activeFilterCount > 0 ? (
+                      <div className="flex items-end">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => { setDateFrom(''); setDateTo(''); setFilterProjectId(''); setFilterTicketId(''); setDescriptionQuery(''); setPage(1); }}
+                        >
+                          Limpiar filtros
+                        </Button>
+                      </div>
+                    ) : null}
                   </div>
-                  <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t border-slate-100 pt-4">
-                    {exportError ? <p className="mr-auto text-sm text-red-600">{exportError}</p> : null}
-                    <Button variant="secondary" onClick={handleExport} disabled={filteredEntries.length === 0}>
-                      <FileSpreadsheet className="h-4 w-4" />
-                      Exportar filtrado
-                    </Button>
+                    </details>
+                    <div className="flex flex-wrap items-center gap-2 sm:pb-0.5">
+                      {exportError ? <p className="mr-auto text-sm text-danger">{exportError}</p> : null}
+                      <Button variant="secondary" onClick={handleExport} disabled={filteredEntries.length === 0}>
+                        <FileSpreadsheet className="h-4 w-4" />
+                        Exportar
+                      </Button>
+                    </div>
                   </div>
                 </Card>
 
@@ -297,7 +327,7 @@ export default function TimeEntriesPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                      <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
                         {tableHeaders.map((header) => (
                           <th key={header} className="px-4 py-3 font-medium">
                             {header}
@@ -308,20 +338,27 @@ export default function TimeEntriesPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {pageEntries.map((entry) => {
+                    <tbody className="divide-y divide-stroke">
+                      {pageGroups.map((group) => (
+                        <Fragment key={group.date}>
+                        <tr className="border-b border-stroke bg-surface-raised">
+                          <th colSpan={tableHeaders.length + 1} className="px-4 py-2.5 text-left font-display text-sm font-semibold capitalize text-ink">
+                            {new Date(`${group.date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })} · <span className="font-mono text-activity-ink">{formatHours(group.hours)}</span>
+                          </th>
+                        </tr>
+                        {group.entries.map((entry) => {
                         const ticket = ticketMap.get(entry.ticketId);
                         const project = projectMap.get(ticket?.projectId ?? '');
                         const monthIsClosed = isDateInClosedMonth(entry.date, closures);
                         return (
-                          <tr key={entry.id} className="hover:bg-slate-50">
-                            <td className="px-4 py-3 whitespace-nowrap text-slate-700">
+                          <tr key={entry.id} className="hover:bg-surface-raised">
+                            <td className="px-4 py-3 whitespace-nowrap text-ink">
                               <span className="inline-flex items-center gap-1.5">
                                 {formatDate(entry.date)}
-                                {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-amber-600" aria-label="Mes cerrado" /> : null}
+                                {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-warning" aria-label="Mes cerrado" /> : null}
                               </span>
                             </td>
-                            <td className="px-4 py-3 text-slate-500">
+                            <td className="px-4 py-3 text-ink-muted">
                               {project?.name ?? '—'}
                             </td>
                             <td className="px-4 py-3">
@@ -329,7 +366,7 @@ export default function TimeEntriesPage() {
                                 <div className="flex flex-col">
                                   <Badge tone="neutral">{ticket.code}</Badge>
                                   <span
-                                    className="mt-1 max-w-[220px] truncate text-xs text-slate-500"
+                                    className="mt-1 max-w-[220px] truncate text-xs text-ink-muted"
                                     title={ticket.title}
                                   >
                                     {ticket.title}
@@ -339,25 +376,25 @@ export default function TimeEntriesPage() {
                                 '—'
                               )}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900">
+                            <td className="px-4 py-3 whitespace-nowrap font-medium text-ink">
                               {formatHours(entry.hours)}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                            <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
                               {formatUsd(entry.hourlyRate)}
                             </td>
-                            <td className="px-4 py-3 whitespace-nowrap font-medium text-slate-900">
+                            <td className="px-4 py-3 whitespace-nowrap font-medium text-ink">
                               {formatUsd(calculateEntryTotal(entry))}
                             </td>
                             <td className="max-w-[240px] px-4 py-3">
                               {entry.description ? (
                                 <span
-                                  className="block truncate text-slate-500"
+                                  className="block truncate text-ink-muted"
                                   title={entry.description}
                                 >
                                   {entry.description}
                                 </span>
                               ) : (
-                                <span className="text-slate-300">—</span>
+                                <span className="text-stroke">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3">
@@ -375,7 +412,7 @@ export default function TimeEntriesPage() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                                  className="text-danger hover:bg-danger-subtle hover:text-danger"
                                   onClick={() => setEntryToDelete(entry)}
                                   disabled={monthIsClosed}
                                   aria-label="Eliminar carga"
@@ -387,14 +424,23 @@ export default function TimeEntriesPage() {
                             </td>
                           </tr>
                         );
-                      })}
+                        })}
+                        </Fragment>
+                      ))}
                     </tbody>
                   </table>
                 </div>
               </Card>
 
               <div className="grid gap-3 sm:hidden">
-                {pageEntries.map((entry) => {
+                {pageGroups.map((group) => (
+                  <section key={group.date} aria-label={`Cargas del ${formatDate(group.date)}`}>
+                    <h3 className="mb-2 flex items-center justify-between gap-3 px-1 font-display text-sm font-semibold capitalize text-ink">
+                      <span>{new Date(`${group.date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })}</span>
+                      <span className="font-mono text-xs text-activity-ink">{formatHours(group.hours)}</span>
+                    </h3>
+                    <div className="grid gap-2">
+                {group.entries.map((entry) => {
                   const ticket = ticketMap.get(entry.ticketId);
                   const project = projectMap.get(ticket?.projectId ?? '');
                   const monthIsClosed = isDateInClosedMonth(entry.date, closures);
@@ -406,21 +452,21 @@ export default function TimeEntriesPage() {
                             <Badge tone="neutral">
                               {ticket?.code ?? 'Sin ticket'}
                             </Badge>
-                            <span className="text-xs font-medium text-slate-500">
+                            <span className="text-xs font-medium text-ink-muted">
                               {formatDate(entry.date)}
                             </span>
-                            {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-amber-600" aria-label="Mes cerrado" /> : null}
+                            {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-warning" aria-label="Mes cerrado" /> : null}
                           </div>
                           {ticket?.title ? (
-                            <p className="mt-2 truncate text-sm font-medium text-slate-900">
+                            <p className="mt-2 truncate text-sm font-medium text-ink">
                               {ticket.title}
                             </p>
                           ) : null}
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs text-ink-muted">
                             {project?.name ?? '—'}
                           </p>
                           {entry.description ? (
-                            <p className="mt-2 line-clamp-2 text-xs text-slate-500">
+                            <p className="mt-2 line-clamp-2 text-xs text-ink-muted">
                               {entry.description}
                             </p>
                           ) : null}
@@ -439,7 +485,7 @@ export default function TimeEntriesPage() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                              className="text-danger hover:bg-danger-subtle hover:text-danger"
                               onClick={() => setEntryToDelete(entry)}
                               disabled={monthIsClosed}
                               aria-label="Eliminar carga"
@@ -448,10 +494,10 @@ export default function TimeEntriesPage() {
                             </Button>
                           </div>
                           <div className="text-right">
-                            <p className="text-sm font-semibold text-slate-900">
+                            <p className="text-sm font-semibold text-ink">
                               {formatUsd(calculateEntryTotal(entry))}
                             </p>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-ink-muted">
                               {formatHours(entry.hours)} ·{' '}
                               {formatUsd(entry.hourlyRate)}/h
                             </p>
@@ -461,9 +507,12 @@ export default function TimeEntriesPage() {
                     </Card>
                   );
                 })}
+                    </div>
+                  </section>
+                ))}
               </div>
               <div className="mt-4 flex items-center justify-between gap-3">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Mostrando {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, sortedEntries.length)} de {sortedEntries.length}
                 </p>
                 <div className="flex gap-2">
