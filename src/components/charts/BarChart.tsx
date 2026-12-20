@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn';
 export function BarChart({
   data,
   formatValue,
-  color = 'bg-indigo-500',
+  color = 'bg-activity',
 }: {
   data: Array<{ label: string; value: number }>;
   formatValue: (value: number) => string;
@@ -16,12 +16,12 @@ export function BarChart({
       {data.map((item) => (
         <div key={item.label}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-            <span className="truncate text-slate-600">{item.label}</span>
-            <span className="shrink-0 font-medium text-slate-900">
+            <span className="truncate text-ink-muted">{item.label}</span>
+            <span className="shrink-0 font-medium text-ink">
               {formatValue(item.value)}
             </span>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-surface-raised">
             <div
               className={cn('h-full rounded-full transition-all', color)}
               style={{

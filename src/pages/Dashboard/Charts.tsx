@@ -57,14 +57,14 @@ export function ChartsSection({
 
   if (yearEntries.length === 0) {
     return (
-      <p className="text-sm text-slate-500">Sin datos para el año {year}.</p>
+      <p className="text-sm text-ink-muted">Sin datos para el año {year}.</p>
     );
   }
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-slate-900">Horas por mes</h3>
+        <h3 className="mb-4 text-sm font-semibold text-ink">Horas por mes</h3>
         <BarChart
           data={months.map((month) => ({
             label: MONTH_NAMES[month.month - 1],
@@ -74,24 +74,24 @@ export function ChartsSection({
         />
       </Card>
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-slate-900">USD por mes</h3>
+        <h3 className="mb-4 text-sm font-semibold text-ink">USD por mes</h3>
         <BarChart
           data={months.map((month) => ({
             label: MONTH_NAMES[month.month - 1],
             value: month.usd,
           }))}
           formatValue={formatUsd}
-          color="bg-emerald-500"
+          color="bg-brand"
         />
       </Card>
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-slate-900">
+        <h3 className="mb-4 text-sm font-semibold text-ink">
           Horas por proyecto
         </h3>
         <BarChart
           data={projectRows.map((row) => ({ label: row.label, value: row.hours }))}
           formatValue={formatHours}
-          color="bg-amber-500"
+          color="bg-activity"
         />
       </Card>
     </div>

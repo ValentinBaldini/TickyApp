@@ -67,34 +67,34 @@ export function YearlySummary({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                  <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
                     <th className="px-4 py-3 font-medium">Mes</th>
                     <th className="px-4 py-3 text-right font-medium">Horas</th>
                     <th className="px-4 py-3 text-right font-medium">USD</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody>
                   {rows.map((row) => (
-                    <tr key={row.month} className="hover:bg-slate-50">
-                      <td className="px-4 py-3 font-medium text-slate-900">
+                    <tr key={row.month} className="border-b border-stroke hover:bg-surface-raised">
+                      <td className="px-4 py-3 font-medium text-ink">
                         {MONTH_NAMES[row.month - 1]}
                       </td>
-                      <td className="px-4 py-3 text-right text-slate-700">
+                      <td className="px-4 py-3 text-right text-ink-muted">
                         {formatHours(row.hours)}
                       </td>
-                      <td className="px-4 py-3 text-right text-slate-700">
+                      <td className="px-4 py-3 text-right text-ink-muted">
                         {formatUsd(row.usd)}
                       </td>
                     </tr>
                   ))}
-                  <tr className="border-t-2 border-slate-200 bg-slate-50">
-                    <td className="px-4 py-3 text-sm font-semibold text-slate-900">
+                  <tr className="border-t-2 border-stroke bg-surface-raised">
+                    <td className="px-4 py-3 text-sm font-semibold text-ink">
                       Total {year}
                     </td>
-                    <td className="px-4 py-3 text-right text-sm font-semibold text-slate-900">
+                    <td className="px-4 py-3 text-right text-sm font-semibold text-ink">
                       {formatHours(annualHours)}
                     </td>
-                    <td className="px-4 py-3 text-right text-sm font-semibold text-slate-900">
+                    <td className="px-4 py-3 text-right text-sm font-semibold text-ink">
                       {formatUsd(annualUsd)}
                     </td>
                   </tr>
