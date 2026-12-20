@@ -83,11 +83,11 @@ function AppLayoutContent() {
       </aside>
 
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 border-b border-stroke bg-surface/95 backdrop-blur md:hidden">
+        <header className="sticky top-0 z-30 min-w-0 border-b border-stroke bg-surface/95 backdrop-blur md:hidden">
           <div className="flex min-h-16 items-center px-4">
             <TickyBrand compact />
           </div>
-          <div className="overflow-x-auto border-t border-stroke px-2 py-2 [scrollbar-width:thin]">
+          <div className="w-full min-w-0 overflow-x-auto border-t border-stroke px-2 py-2 [scrollbar-width:thin]">
             <NavList direction="row" />
           </div>
         </header>
@@ -95,7 +95,7 @@ function AppLayoutContent() {
         <GlobalTimerSlot />
 
         <main
-          className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 pb-10 sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-6xl min-w-0 flex-1 overflow-x-clip px-4 pb-10 sm:px-6 lg:px-8"
           id="main-content"
           tabIndex={-1}
         >

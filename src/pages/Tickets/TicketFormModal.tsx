@@ -105,7 +105,7 @@ export function TicketFormModal({
         </Field>
 
         {form.formState.errors.root ? (
-          <p className="text-sm text-red-600">
+          <p className="text-sm text-danger">
             {form.formState.errors.root.message}
           </p>
         ) : null}

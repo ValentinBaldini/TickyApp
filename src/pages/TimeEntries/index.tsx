@@ -324,16 +324,16 @@ export default function TimeEntriesPage() {
                 ) : (
                   <>
                 <Card className="hidden overflow-hidden sm:block">
-                <div className="overflow-x-auto">
+                <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Tabla de cargas" tabIndex={0}>
                   <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
                         {tableHeaders.map((header) => (
-                          <th key={header} className="px-4 py-3 font-medium">
+                          <th key={header} scope="col" className="px-4 py-3 font-medium">
                             {header}
                           </th>
                         ))}
-                        <th className="px-4 py-3 text-right font-medium">
+                        <th scope="col" className="px-4 py-3 text-right font-medium">
                           Acciones
                         </th>
                       </tr>
@@ -342,7 +342,7 @@ export default function TimeEntriesPage() {
                       {pageGroups.map((group) => (
                         <Fragment key={group.date}>
                         <tr className="border-b border-stroke bg-surface-raised">
-                          <th colSpan={tableHeaders.length + 1} className="px-4 py-2.5 text-left font-display text-sm font-semibold capitalize text-ink">
+                          <th scope="row" colSpan={tableHeaders.length + 1} className="px-4 py-2.5 text-left font-display text-sm font-semibold capitalize text-ink">
                             {new Date(`${group.date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })} · <span className="font-mono text-activity-ink">{formatHours(group.hours)}</span>
                           </th>
                         </tr>
@@ -439,13 +439,13 @@ export default function TimeEntriesPage() {
                       <span>{new Date(`${group.date}T12:00:00`).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric' })}</span>
                       <span className="font-mono text-xs text-activity-ink">{formatHours(group.hours)}</span>
                     </h3>
-                    <div className="grid gap-2">
+                    <div className="grid min-w-0 gap-2">
                 {group.entries.map((entry) => {
                   const ticket = ticketMap.get(entry.ticketId);
                   const project = projectMap.get(ticket?.projectId ?? '');
                   const monthIsClosed = isDateInClosedMonth(entry.date, closures);
                   return (
-                    <Card key={entry.id} className="p-4">
+                    <Card key={entry.id} className="min-w-0 p-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">

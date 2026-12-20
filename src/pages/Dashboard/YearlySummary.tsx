@@ -64,13 +64,13 @@ export function YearlySummary({
           />
         ) : (
           <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
+            <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Resumen anual" tabIndex={0}>
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
-                    <th className="px-4 py-3 font-medium">Mes</th>
-                    <th className="px-4 py-3 text-right font-medium">Horas</th>
-                    <th className="px-4 py-3 text-right font-medium">USD</th>
+                    <th scope="col" className="px-4 py-3 font-medium">Mes</th>
+                    <th scope="col" className="px-4 py-3 text-right font-medium">Horas</th>
+                    <th scope="col" className="px-4 py-3 text-right font-medium">USD</th>
                   </tr>
                 </thead>
                 <tbody>
