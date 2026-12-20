@@ -55,3 +55,29 @@ export function calculateProjectTotals(
   }
   return totals;
 }
+
+export function calculateProjectMonthTotals(
+  entries: readonly TimeEntry[],
+  tickets: readonly Ticket[],
+  year: number,
+  month: number,
+): Map<string, { hours: number; usd: number; ticketCount: number }> {
+  const monthPrefix = `${year}-${String(month).padStart(2, '0')}-`;
+  const monthlyTotals = calculateProjectTotals(
+    entries.filter((entry) => entry.date.startsWith(monthPrefix)),
+    [...tickets],
+  );
+  const totals = new Map<string, { hours: number; usd: number; ticketCount: number }>();
+
+  for (const ticket of tickets) {
+    const current = totals.get(ticket.projectId) ?? {
+      hours: monthlyTotals.get(ticket.projectId)?.hours ?? 0,
+      usd: monthlyTotals.get(ticket.projectId)?.usd ?? 0,
+      ticketCount: 0,
+    };
+    current.ticketCount += 1;
+    totals.set(ticket.projectId, current);
+  }
+
+  return totals;
+}
