@@ -126,6 +126,10 @@
   --ticky-shadow-raised: 0 5px 16px rgb(0 0 0 / 34%);
 }
 
+html {
+  overflow-x: hidden;
+}
+
 body {
   margin: 0;
   background-color: var(--ticky-canvas);

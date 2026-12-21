@@ -217,7 +217,14 @@ export default function TicketsPage() {
         <>
           <Card className="hidden min-w-0 overflow-hidden sm:block">
             <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Tabla de tickets" tabIndex={0}>
-              <table className="ticky-table w-full min-w-[720px] table-fixed text-left text-sm">
+              <table className="ticky-table w-full min-w-[920px] table-fixed text-left text-sm">
+                <colgroup>
+                  <col className="w-1/4" />
+                  <col className="w-[24%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[14%]" />
+                  <col className="w-1/4" />
+                </colgroup>
                 <thead className="ticky-table-head">
                   <tr>
                     <th scope="col" className="ticky-table-header-cell">Ticket</th>

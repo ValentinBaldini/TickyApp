@@ -16,7 +16,7 @@ export function GlobalTimerSlot() {
 
   return (
     <div
-      className="sticky top-[7.25rem] z-20 mx-auto w-full max-w-6xl px-3 pt-[env(safe-area-inset-top)] sm:px-6 md:top-3 lg:px-8"
+      className="sticky top-[7.25rem] z-20 mx-auto w-full max-w-6xl px-3 pt-[env(safe-area-inset-top)] sm:px-6 md:top-3 md:mb-3 lg:px-8"
       data-global-timer-slot
     >
       {state.status === 'loading' && (

@@ -169,7 +169,7 @@ export default function TimeEntriesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pt-3">
         <div>
           <h1 className="font-display text-2xl font-bold text-ink">Cargas</h1>
           <p className="mt-1 text-sm text-ink-muted">
@@ -325,7 +325,17 @@ export default function TimeEntriesPage() {
                   <>
                 <Card className="hidden overflow-hidden sm:block">
                 <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Tabla de cargas" tabIndex={0}>
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full min-w-[1000px] table-fixed text-left text-sm">
+                    <colgroup>
+                      <col className="w-[12%]" />
+                      <col className="w-[16%]" />
+                      <col className="w-[22%]" />
+                      <col className="w-[8%]" />
+                      <col className="w-[8%]" />
+                      <col className="w-[10%]" />
+                      <col className="w-[15%]" />
+                      <col className="w-[9%]" />
+                    </colgroup>
                     <thead>
                       <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
                         {tableHeaders.map((header) => (
