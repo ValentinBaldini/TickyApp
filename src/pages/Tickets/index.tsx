@@ -22,7 +22,6 @@ import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
-import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '../../components/ui/Table';
 import { TicketFormModal } from './TicketFormModal';
@@ -32,7 +31,6 @@ const PAGE_SIZE = 20;
 export default function TicketsPage() {
   const { tickets, loading: ticketsLoading } = useTickets();
   const { entries, loading: entriesLoading, error: entriesError } = useTimeEntries();
-  const { requestStart, state: timerState, busy: timerBusy } = useGlobalTimer();
   const { projects, loading: projectsLoading } = useProjects();
   const navigate = useNavigate();
   const [formOpen, setFormOpen] = useState(false);
@@ -108,12 +106,6 @@ export default function TicketsPage() {
   }
 
   const canCreateTicket = activeProjects.length > 0;
-  const canStartTimer = (ticket: Ticket) =>
-    ticket.active &&
-    projectMap.get(ticket.projectId)?.active === true &&
-    !timerBusy &&
-    !(timerState.status === 'active' && timerState.session.ticketId === ticket.id);
-
   const renderProjectChip = (ticket: Ticket) => {
     const project = projectMap.get(ticket.projectId);
     if (!project) return <span className="text-ink-muted">Proyecto eliminado</span>;
@@ -129,27 +121,11 @@ export default function TicketsPage() {
     );
   };
 
-  const renderTimerButton = (ticket: Ticket, mobile = false) => (
-    <Button
-      variant="secondary"
-      size="sm"
-      className={mobile ? 'min-h-10 border-activity bg-activity-subtle text-activity-ink hover:bg-activity-subtle' : 'border-activity bg-activity-subtle text-activity-ink hover:bg-activity-subtle'}
-      onClick={() => requestStart({ ticketId: ticket.id, projectId: ticket.projectId })}
-      disabled={!canStartTimer(ticket)}
-      aria-label={`Iniciar timer para ${ticket.code} — ${ticket.title}`}
-      title={`Iniciar timer para ${ticket.code}`}
-    >
-      <Play className="h-4 w-4 fill-current" aria-hidden="true" />
-      Iniciar
-    </Button>
-  );
-
-  const renderTicketActions = (ticket: Ticket, mobile = false) => (
-    <div className={`flex items-center ${mobile ? 'gap-1' : 'justify-end gap-1'}`}>
-      {renderTimerButton(ticket, mobile)}
+  const renderTicketActions = (ticket: Ticket) => (
+    <div className="flex items-center justify-end gap-1">
       <Button variant="ghost" size="sm" onClick={() => openEdit(ticket)} aria-label={`Editar ${ticket.code}`} title={`Editar ${ticket.code}`}>
         <Pencil className="h-4 w-4" aria-hidden="true" />
-        {mobile ? null : <span className="sr-only">Editar</span>}
+        <span className="sr-only">Editar</span>
       </Button>
       <Button
         variant="ghost"
@@ -159,7 +135,7 @@ export default function TicketsPage() {
         title={ticket.active ? `Desactivar ${ticket.code}` : `Activar ${ticket.code}`}
       >
         {ticket.active ? <Square className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
-        {mobile ? null : <span className="sr-only">{ticket.active ? 'Desactivar' : 'Activar'}</span>}
+        <span className="sr-only">{ticket.active ? 'Desactivar' : 'Activar'}</span>
       </Button>
       <Button
         variant="ghost"
@@ -170,7 +146,7 @@ export default function TicketsPage() {
         title={`Eliminar ${ticket.code}`}
       >
         <Trash2 className="h-4 w-4" aria-hidden="true" />
-        {mobile ? null : <span className="sr-only">Eliminar</span>}
+        <span className="sr-only">Eliminar</span>
       </Button>
     </div>
   );
@@ -271,8 +247,7 @@ export default function TicketsPage() {
                     <p className="text-xs text-ink-muted">acumuladas</p>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stroke pt-3">
-                  {renderTimerButton(ticket, true)}
+                <div className="mt-4 flex items-center justify-end border-t border-stroke pt-3">
                   <div className="flex items-center gap-1">
                     <Button variant="ghost" size="sm" onClick={() => openEdit(ticket)} aria-label={`Editar ${ticket.code}`} title={`Editar ${ticket.code}`}><Pencil className="h-4 w-4" aria-hidden="true" /></Button>
                     <Button variant="ghost" size="sm" onClick={() => handleToggleActive(ticket)} aria-label={ticket.active ? `Desactivar ${ticket.code}` : `Activar ${ticket.code}`} title={ticket.active ? `Desactivar ${ticket.code}` : `Activar ${ticket.code}`}>

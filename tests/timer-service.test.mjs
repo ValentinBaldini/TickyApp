@@ -47,6 +47,21 @@ function createHarness() {
 
 const selection = { ticketId: 'ticket-1', projectId: 'project-1' };
 
+test('la suspensión temporal pausa una sesión en marcha una sola vez y conserva su duración', async () => {
+  const { service, setNow } = createHarness();
+  assert.equal(await service.pauseIfRunning(), null);
+
+  await service.start(selection);
+  setNow('2026-12-19T10:05:00.000Z');
+  const paused = await service.pauseIfRunning();
+  assert.equal(paused?.status, 'paused');
+  assert.equal(paused?.accumulatedMs, 300_000);
+
+  setNow('2026-12-19T11:00:00.000Z');
+  assert.equal(await service.pauseIfRunning(), null);
+  assert.equal((await service.recoverState()).active?.accumulatedMs, 300_000);
+});
+
 test('valida transiciones y descarta únicamente borradores detenidos', async () => {
   const { service, setNow } = createHarness();
   await assert.rejects(service.pause(), TimerTransitionError);

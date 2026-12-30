@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import {
   Clock3,
@@ -7,8 +8,7 @@ import {
   Tag,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { GlobalTimerSlot } from './GlobalTimerSlot';
-import { GlobalTimerProvider } from './GlobalTimerProvider';
+import { timerService } from '../../services/timer.dexie';
 import { TickyBrand } from './TickyBrand';
 import { useTheme } from '../../hooks/useTheme';
 
@@ -57,6 +57,15 @@ function NavList({ direction }: { direction: 'row' | 'col' }) {
 
 function AppLayoutContent() {
   useTheme();
+  const [timerPauseFailed, setTimerPauseFailed] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    void timerService.pauseIfRunning().catch(() => {
+      if (mounted) setTimerPauseFailed(true);
+    });
+    return () => { mounted = false; };
+  }, []);
 
   return (
     <div className="min-h-screen bg-canvas text-ink md:flex">
@@ -92,13 +101,16 @@ function AppLayoutContent() {
           </div>
         </header>
 
-        <GlobalTimerSlot />
-
         <main
           className="mx-auto w-full max-w-6xl min-w-0 flex-1 overflow-x-clip px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8"
           id="main-content"
           tabIndex={-1}
         >
+          {timerPauseFailed && (
+            <p className="mb-4 rounded-control border-outline border-danger bg-danger-subtle px-4 py-3 text-sm text-danger" role="alert">
+              No se pudo pausar la sesión de tiempo guardada. Reabrí la aplicación para intentarlo de nuevo.
+            </p>
+          )}
           <Outlet />
         </main>
       </div>
@@ -107,5 +119,5 @@ function AppLayoutContent() {
 }
 
 export function AppLayout() {
-  return <GlobalTimerProvider><AppLayoutContent /></GlobalTimerProvider>;
+  return <AppLayoutContent />;
 }

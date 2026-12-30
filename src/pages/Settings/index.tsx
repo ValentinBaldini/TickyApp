@@ -21,7 +21,6 @@ import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { Toast, type ToastVariant } from '../../components/ui/Toast';
-import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { useTimeEntries } from '../../hooks/useTimeEntries';
 
 type Notice = { variant: ToastVariant; title: string; message: string };
@@ -34,7 +33,6 @@ const themeOptions: { value: ThemePreference; label: string }[] = [
 
 export default function SettingsPage() {
   const { rate, dailyTargetHours, loading, error: settingsError } = useDefaultHourlyRate();
-  const { shortcutEnabled, setShortcutEnabled, state: timerState } = useGlobalTimer();
   const { entries, loading: entriesLoading } = useTimeEntries();
   const { theme, setTheme } = useTheme();
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -64,15 +62,11 @@ export default function SettingsPage() {
     () => entries.reduce((total, entry) => total + (entry.date === today ? entry.hours : 0), 0),
     [entries, today],
   );
-  const tickyMessage = timerState.status === 'active'
-    ? timerState.session.status === 'running'
-      ? 'Ticky está acompañando tu timer en marcha.'
-      : 'Tu timer está en pausa; Ticky lo tiene presente.'
-    : todayHours >= dailyTargetHours
-      ? 'Meta diaria cumplida. ¡Buen trabajo!'
-      : todayHours === 0
-        ? 'Todavía no hay horas cargadas hoy. Ticky está listo cuando quieras.'
-        : `Hoy cargaste ${formatHours(todayHours)}. Seguimos a tu ritmo.`;
+  const tickyMessage = todayHours >= dailyTargetHours
+    ? 'Meta diaria cumplida. ¡Buen trabajo!'
+    : todayHours === 0
+      ? 'Todavía no hay horas cargadas hoy. Ticky está listo cuando quieras.'
+      : `Hoy cargaste ${formatHours(todayHours)}. Seguimos a tu ritmo.`;
   const visibleNotice = notice ?? (settingsError
     ? { variant: 'error' as const, title: 'No se pudieron leer las preferencias', message: settingsError }
     : null);
@@ -171,7 +165,7 @@ export default function SettingsPage() {
             <Check className="absolute -bottom-0.5 -right-0.5 size-4 rounded-full bg-surface text-activity-ink" strokeWidth={3} />
           </span>
           <p className="text-sm text-ink-muted" role="status">
-            {entriesLoading || timerState.status === 'loading' ? 'Ticky está revisando la actividad…' : tickyMessage}
+            {entriesLoading ? 'Ticky está revisando la actividad…' : tickyMessage}
           </p>
         </div>
       </header>
@@ -233,22 +227,6 @@ export default function SettingsPage() {
               Guardar configuración
             </Button>
           </form>
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="ticky-card-title">Atajo del timer</h2>
-          <p className="mt-1 text-sm text-ink-muted">
-            Presioná T para detener el timer activo o iniciar el último ticket elegido. Si todavía no elegiste uno, se abrirá el selector.
-          </p>
-          <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
-            <input
-              type="checkbox"
-              checked={shortcutEnabled}
-              onChange={(event) => setShortcutEnabled(event.target.checked)}
-              className="size-4 accent-brand"
-            />
-            Activar atajo de teclado T
-          </label>
         </Card>
 
         <Card className="p-5">

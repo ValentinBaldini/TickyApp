@@ -28,7 +28,6 @@ import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
 import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '../../components/ui/Table';
 import { TimeEntryForm } from './TimeEntryForm';
-import { TimerStartButton } from '../../components/layout/TimerStartButton';
 
 const tableHeaders: Array<{ label: string; numeric?: boolean }> = [
   { label: 'Fecha' },
@@ -177,7 +176,6 @@ export default function TimeEntriesPage() {
             Registrá las horas trabajadas por ticket.
           </p>
         </div>
-        <TimerStartButton />
       </div>
 
       {projects.length === 0 ? (

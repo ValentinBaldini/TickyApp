@@ -14,7 +14,6 @@ import { useTickets } from "../../hooks/useTickets";
 import { useTimeEntries } from "../../hooks/useTimeEntries";
 import { useMonthlyClosures } from "../../hooks/useMonthlyClosures";
 import { useDefaultHourlyRate } from "../../hooks/useSettings";
-import { useGlobalTimer } from "../../hooks/useGlobalTimer";
 import { closeMonth, reopenMonth } from "../../db/database";
 import { exportExcel } from "../../services/excel.service";
 import type { Project } from "../../types/project";
@@ -25,7 +24,6 @@ import {
   calculateTicketTotals,
 } from "../../utils/calculations";
 import { formatHours, formatUsd } from "../../utils/currency";
-import { formatTimerDuration } from "../../utils/timerDisplay";
 import { MONTH_NAMES, todayISO } from "../../utils/dates";
 import { collator } from "../../utils/collator";
 import { monthlyClosureId } from "../../utils/monthlyClosures";
@@ -51,7 +49,6 @@ import { BarChart } from "../../components/charts/BarChart";
 import { ChartsSection } from "./Charts";
 import { YearlySummary } from "./YearlySummary";
 import { MonthlyCalendar } from "./MonthlyCalendar";
-import { TimerStartButton } from "../../components/layout/TimerStartButton";
 
 type DashboardTab = "tickets" | "projects" | "yearly" | "charts";
 const dashboardTabs: Array<{ id: DashboardTab; label: string }> = [
@@ -87,7 +84,6 @@ export default function DashboardPage() {
     loading: settingsLoading,
     error: settingsError,
   } = useDefaultHourlyRate();
-  const { state: timerState } = useGlobalTimer();
   const navigate = useNavigate();
   const today = todayISO();
   const [selection, setSelection] = useState<{
@@ -331,34 +327,16 @@ export default function DashboardPage() {
                 Tu jornada
               </p>
             </div>
-            {timerState.status === "active" ? (
-              <div className="mt-4">
-                <p className="font-mono text-4xl font-bold tabular-nums tracking-tight text-activity-ink sm:text-5xl">
-                  {formatTimerDuration(timerState.durationMs)}
-                </p>
-                <p className="mt-2 text-sm text-ink-muted">
-                  <span className="font-semibold text-ink">
-                    {timerState.ticketCode}
-                  </span>
-                  {timerState.ticketTitle ? ` · ${timerState.ticketTitle}` : ""}{" "}
-                  · {timerState.projectName} ·{" "}
-                  {timerState.session.status === "running"
-                    ? "En marcha"
-                    : "En pausa"}
-                </p>
+            <div className="mt-4">
+              <h2 className="ticky-section-title">
+                {todayHours === 0
+                  ? "Empezá cuando quieras"
+                  : "Seguimos con tu día"}
+              </h2>
+              <div className="mt-3">
+                <Button onClick={() => navigate('/cargas')}>Registrar horas</Button>
               </div>
-            ) : (
-              <div className="mt-4">
-                <h2 className="ticky-section-title">
-                  {todayHours === 0
-                    ? "Empezá cuando quieras"
-                    : "Seguimos con tu día"}
-                </h2>
-                <div className="mt-3">
-                  <TimerStartButton />
-                </div>
-              </div>
-            )}
+            </div>
           </div>
           <div className="rounded-panel border-outline border-stroke bg-surface p-4 sm:p-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
@@ -395,14 +373,6 @@ export default function DashboardPage() {
             </p>
           </div>
         </div>
-        {timerState.status === "error" && (
-          <p
-            className="mt-4 rounded-control border-outline border-danger bg-danger-subtle px-3 py-2 text-sm text-danger"
-            role="alert"
-          >
-            {timerState.message}
-          </p>
-        )}
       </Card>
 
       <section aria-labelledby="month-heading" className="space-y-4">
@@ -518,7 +488,7 @@ export default function DashboardPage() {
             role="status"
           >
             {entries.length === 0
-              ? "Todavía no hay cargas. Iniciá el timer o registrá horas desde Cargas."
+              ? "Todavía no hay cargas. Registrá horas desde Cargas."
               : month === 0
                 ? `No hay cargas para ${year} con estos filtros.`
                 : `No hay cargas para ${MONTH_NAMES[month - 1]} de ${year} con estos filtros.`}
@@ -761,11 +731,6 @@ export default function DashboardPage() {
         )}
       </section>
 
-      {timerState.status === "loading" && (
-        <p className="sr-only" role="status">
-          Recuperando el timer guardado…
-        </p>
-      )}
       <ConfirmDialog
         open={closureAction !== null}
         title={

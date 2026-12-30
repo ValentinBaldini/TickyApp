@@ -43,6 +43,24 @@ function getOnlyActive(sessions: TimerSession[]): TimerSession | undefined {
   return active[0];
 }
 
+async function pauseRunningSession(
+  transaction: TimerTransaction,
+  now: () => string,
+): Promise<TimerSession | null> {
+  const session = getOnlyActive(await transaction.listSessions());
+  if (!session || session.status !== 'running') return null;
+
+  const accumulatedMs = calculateTimerDurationMs(session, now());
+  const paused: TimerSession = {
+    ...session,
+    status: 'paused',
+    currentSegmentStartedAt: null,
+    accumulatedMs,
+  };
+  await transaction.putSession(paused);
+  return paused;
+}
+
 export function createTimerService(
   persistence: TimerPersistence,
   now: () => string = () => new Date().toISOString(),
@@ -92,21 +110,16 @@ export function createTimerService(
 
     async pause(): Promise<TimerSession> {
       return persistence.transaction(async (transaction) => {
-        const session = getOnlyActive(await transaction.listSessions());
-        if (!session || session.status !== 'running') {
+        const paused = await pauseRunningSession(transaction, now);
+        if (!paused) {
           throw new TimerTransitionError('Solo se puede pausar un timer en marcha.');
         }
-        const pausedAt = now();
-        const accumulatedMs = calculateTimerDurationMs(session, pausedAt);
-        const paused: TimerSession = {
-          ...session,
-          status: 'paused',
-          currentSegmentStartedAt: null,
-          accumulatedMs,
-        };
-        await transaction.putSession(paused);
         return paused;
       });
+    },
+
+    async pauseIfRunning(): Promise<TimerSession | null> {
+      return persistence.transaction((transaction) => pauseRunningSession(transaction, now));
     },
 
     async resume(): Promise<TimerSession> {
