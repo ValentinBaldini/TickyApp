@@ -69,10 +69,10 @@ export default function SettingsPage() {
       ? 'Ticky está acompañando tu timer en marcha.'
       : 'Tu timer está en pausa; Ticky lo tiene presente.'
     : todayHours >= dailyTargetHours
-      ? 'Meta del día cumplida. ¡Buen trabajo!'
+      ? 'Meta diaria cumplida. ¡Buen trabajo!'
       : todayHours === 0
-        ? 'Todavía no hay horas hoy. Ticky está listo cuando quieras.'
-        : `Llevás ${formatHours(todayHours)} registradas hoy. Seguimos a tu ritmo.`;
+        ? 'Todavía no hay horas cargadas hoy. Ticky está listo cuando quieras.'
+        : `Hoy cargaste ${formatHours(todayHours)}. Seguimos a tu ritmo.`;
   const visibleNotice = notice ?? (settingsError
     ? { variant: 'error' as const, title: 'No se pudieron leer las preferencias', message: settingsError }
     : null);
@@ -81,11 +81,11 @@ export default function SettingsPage() {
     setNotice(null);
     try {
       await exportBackup();
-      setNotice({ variant: 'success', title: 'Backup exportado', message: 'La copia de seguridad se guardó correctamente.' });
+      setNotice({ variant: 'success', title: 'Copia de seguridad exportada', message: 'El archivo se guardó correctamente.' });
     } catch (error) {
       setNotice({
         variant: 'error',
-        title: 'No se pudo exportar',
+        title: 'No se pudo exportar la copia de seguridad',
         message: error instanceof Error ? error.message : 'Intentá de nuevo.',
       });
     }
@@ -102,7 +102,7 @@ export default function SettingsPage() {
     } catch (error) {
       setNotice({
         variant: 'error',
-        title: 'No se pudo leer el backup',
+        title: 'No se pudo leer la copia de seguridad',
         message: error instanceof Error ? error.message : 'El archivo no se pudo importar.',
       });
     }
@@ -113,7 +113,7 @@ export default function SettingsPage() {
     try {
       await replaceAllData(pendingImport);
       setPendingImport(null);
-      setNotice({ variant: 'success', title: 'Backup importado', message: 'Los datos se reemplazaron correctamente.' });
+      setNotice({ variant: 'success', title: 'Copia de seguridad importada', message: 'Los datos se reemplazaron correctamente.' });
     } catch (error) {
       setNotice({
         variant: 'error',
@@ -150,7 +150,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl py-6 sm:py-8">
+    <div className="pb-6 sm:pb-8">
       {visibleNotice ? (
         <div className="fixed right-4 top-4 z-50 w-[min(24rem,calc(100vw-2rem))]">
           <Toast
@@ -164,7 +164,7 @@ export default function SettingsPage() {
       ) : null}
 
       <header className="mb-5">
-        <h1 className="text-2xl font-bold text-ink">Configuración</h1>
+        <h1 className="ticky-page-title">Configuración</h1>
         <div className="mt-3 flex items-center gap-3 rounded-card border-outline border-stroke bg-surface px-4 py-3 shadow-soft">
           <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-brand/15 text-brand" aria-hidden="true">
             <Clock3 className="size-6" strokeWidth={2.25} />
@@ -178,7 +178,7 @@ export default function SettingsPage() {
 
       <div className="space-y-4">
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold text-ink">Apariencia</h2>
+          <h2 className="ticky-card-title">Apariencia</h2>
           <p className="mt-1 text-sm text-ink-muted">Elegí cómo querés ver Ticky.</p>
           <div className="mt-4">
             <Field label="Tema">
@@ -195,14 +195,14 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold text-ink">Tarifa y meta diaria</h2>
+          <h2 className="ticky-card-title">Tarifa y meta diaria</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            La tarifa se aplica a los registros nuevos; cambiarla no modifica los ya guardados.
+            La tarifa se aplica a las cargas nuevas; cambiarla no modifica las ya guardadas.
           </p>
           <p className="mt-3 rounded-control bg-surface-raised px-3 py-2 text-xs text-ink-muted">
             {rate > 0
               ? `Tarifa actual: ${formatUsd(rate)}/h.`
-              : 'Todavía no hay tarifa configurada. Los registros nuevos van a pedirla manualmente.'}
+              : 'Todavía no hay tarifa configurada. Ingresala al crear una carga.'}
           </p>
 
           <form onSubmit={form.handleSubmit(onSubmit)} className="mt-4 space-y-4">
@@ -236,9 +236,9 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold text-ink">Atajo del timer</h2>
+          <h2 className="ticky-card-title">Atajo del timer</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Presioná T para detener el timer activo o iniciar el último ticket elegido. Si todavía no elegiste uno, abre el selector.
+            Presioná T para detener el timer activo o iniciar el último ticket elegido. Si todavía no elegiste uno, se abrirá el selector.
           </p>
           <label className="mt-4 flex min-h-11 items-center gap-3 text-sm font-medium text-ink">
             <input
@@ -252,25 +252,25 @@ export default function SettingsPage() {
         </Card>
 
         <Card className="p-5">
-          <h2 className="font-display text-base font-semibold text-ink">Copias de seguridad</h2>
+          <h2 className="ticky-card-title">Copias de seguridad</h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Exportá un backup JSON con todos tus datos o importá uno para reemplazar la información guardada en este navegador.
+            Exportá una copia de seguridad en JSON con todos tus datos o importá una para reemplazar los datos guardados en Ticky.
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
             <Button onClick={handleExport}>
               <Download aria-hidden="true" className="size-4" />
-              Exportar backup
+              Exportar copia de seguridad
             </Button>
             <Button variant="secondary" onClick={() => fileInputRef.current?.click()}>
               <Upload aria-hidden="true" className="size-4" />
-              Importar backup
+              Importar copia de seguridad
             </Button>
             <input
               ref={fileInputRef}
               type="file"
               accept="application/json,.json"
               className="sr-only"
-              aria-label="Seleccionar archivo de backup JSON"
+              aria-label="Seleccionar archivo de copia de seguridad JSON"
               onChange={handleFileChange}
             />
           </div>
@@ -283,7 +283,7 @@ export default function SettingsPage() {
         description={
           pendingImport ? (
             <>
-              El backup contiene {pendingImport.projects.length} proyectos,{' '}
+              La copia de seguridad contiene {pendingImport.projects.length} proyectos,{' '}
               {pendingImport.tickets.length} tickets y{' '}
               {pendingImport.timeEntries.length} cargas de horas y{' '}
               {pendingImport.monthlyClosures.length} meses cerrados. Esto

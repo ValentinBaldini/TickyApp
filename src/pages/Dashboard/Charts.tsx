@@ -64,7 +64,7 @@ export function ChartsSection({
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-ink">Horas por mes</h3>
+        <h3 className="ticky-card-title mb-4">Horas por mes</h3>
         <BarChart
           data={months.map((month) => ({
             label: MONTH_NAMES[month.month - 1],
@@ -74,7 +74,7 @@ export function ChartsSection({
         />
       </Card>
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-ink">USD por mes</h3>
+        <h3 className="ticky-card-title mb-4">USD por mes</h3>
         <BarChart
           data={months.map((month) => ({
             label: MONTH_NAMES[month.month - 1],
@@ -85,7 +85,7 @@ export function ChartsSection({
         />
       </Card>
       <Card className="p-5">
-        <h3 className="mb-4 text-sm font-semibold text-ink">
+        <h3 className="ticky-card-title mb-4">
           Horas por proyecto
         </h3>
         <BarChart

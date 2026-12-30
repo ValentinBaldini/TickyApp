@@ -16,7 +16,7 @@ export function GlobalTimerSlot() {
 
   return (
     <div
-      className="sticky top-[7.25rem] z-20 mx-auto w-full max-w-6xl px-3 pt-[env(safe-area-inset-top)] sm:px-6 md:top-3 md:mb-3 lg:px-8"
+      className="sticky top-[7.25rem] z-20 mx-auto w-full max-w-6xl px-4 pt-[env(safe-area-inset-top)] sm:px-6 md:top-3 md:mb-3 lg:px-8"
       data-global-timer-slot
     >
       {state.status === 'loading' && (
@@ -38,13 +38,13 @@ export function GlobalTimerSlot() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="truncate font-semibold text-ink">{state.ticketCode}</span>
+                  <span className="min-w-0 break-words font-semibold text-ink">{state.ticketCode}</span>
                   <Badge tone={state.session.status === 'running' ? 'timer' : 'muted'}>
                     {state.session.status === 'running' ? 'En marcha' : 'En pausa'}
                   </Badge>
                   {state.unavailable && <Badge tone="warning">Ticket o proyecto inactivo</Badge>}
                 </div>
-                <p className="truncate text-sm text-ink-muted">
+                <p className="break-words text-sm text-ink-muted">
                   {state.ticketTitle ? `${state.ticketTitle} · ` : ''}{state.projectName}
                 </p>
               </div>

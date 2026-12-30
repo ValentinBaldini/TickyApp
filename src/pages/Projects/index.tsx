@@ -101,14 +101,14 @@ export default function ProjectsPage() {
     <section className="space-y-6" aria-labelledby="projects-heading">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-1 text-sm font-semibold capitalize text-activity-ink">
-            Resumen · {monthLabel}
-          </p>
-          <h1 id="projects-heading" className="text-3xl font-bold tracking-tight text-ink">
+          <h1 id="projects-heading" className="ticky-page-title">
             Proyectos
           </h1>
+          <p className="mt-1 text-sm font-semibold capitalize text-activity-ink">
+            Resumen · {monthLabel}
+          </p>
           <p className="mt-1 text-sm text-ink-muted">
-            Tus equipos, tickets y tiempo registrado este mes.
+            Actividad de tus proyectos y tickets este mes.
           </p>
         </div>
         <Button onClick={openCreate}>
@@ -141,7 +141,7 @@ export default function ProjectsPage() {
           }
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-label="Proyectos">
+        <div className="flex flex-wrap gap-4" aria-label="Proyectos">
           {displayProjects.map((project) => {
             const total = projectTotals.get(project.id) ?? {
               hours: 0,
@@ -153,7 +153,7 @@ export default function ProjectsPage() {
             return (
               <Card
                 key={project.id}
-                className="flex min-w-0 flex-col overflow-hidden transition-shadow hover:shadow-raised"
+                className="flex min-w-0 flex-[1_1_18rem] flex-col overflow-hidden transition-shadow hover:shadow-raised"
               >
                 <div className="h-1.5" style={{ backgroundColor: color }} aria-hidden="true" />
                 <div className="flex flex-1 flex-col p-4 sm:p-5">
@@ -168,7 +168,7 @@ export default function ProjectsPage() {
                         aria-hidden="true"
                       />
                       <div className="min-w-0">
-                        <h2 className="break-words text-lg font-bold leading-snug text-ink">
+                        <h2 className="ticky-card-title break-words leading-snug">
                           {project.name}
                         </h2>
                         <Badge tone={project.active ? 'success' : 'muted'} className="mt-2">
@@ -210,21 +210,21 @@ export default function ProjectsPage() {
 
                   <div className="mt-5 grid grid-cols-3 gap-2 border-t border-stroke pt-4">
                     <div className="min-w-0">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Horas</p>
-                      <p className="mt-1 truncate font-mono text-sm font-bold tabular-nums text-activity-ink" title={formatHours(total.hours)}>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Horas</p>
+                      <p className="mt-1 break-words font-mono text-sm font-bold tabular-nums text-activity-ink">
                         {formatHours(total.hours)}
                       </p>
                     </div>
                     <div className="min-w-0 border-x border-stroke px-2">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Tickets</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Tickets</p>
                       <p className="mt-1 inline-flex items-center gap-1 font-mono text-sm font-bold tabular-nums text-ink">
                         <Ticket className="size-3.5 text-ink-muted" aria-hidden="true" />
                         {total.ticketCount}
                       </p>
                     </div>
                     <div className="min-w-0 text-right">
-                      <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">Total USD</p>
-                      <p className="mt-1 truncate font-mono text-sm font-bold tabular-nums text-ink" title={formatUsd(total.usd)}>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">Total USD</p>
+                      <p className="mt-1 break-words font-mono text-sm font-bold tabular-nums text-ink">
                         {formatUsd(total.usd)}
                       </p>
                     </div>

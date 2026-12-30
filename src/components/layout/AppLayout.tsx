@@ -72,7 +72,7 @@ function AppLayoutContent() {
           <TickyBrand />
         </div>
         <div className="flex-1 overflow-y-auto px-4 py-6">
-          <p className="mb-3 px-3 text-[0.68rem] font-bold uppercase tracking-[0.16em] text-ink-muted">
+          <p className="mb-3 px-3 text-xs font-bold uppercase tracking-[0.16em] text-ink-muted">
             Tu espacio
           </p>
           <NavList direction="col" />
@@ -95,7 +95,7 @@ function AppLayoutContent() {
         <GlobalTimerSlot />
 
         <main
-          className="mx-auto w-full max-w-6xl min-w-0 flex-1 overflow-x-clip px-4 pb-10 sm:px-6 lg:px-8"
+          className="mx-auto w-full max-w-6xl min-w-0 flex-1 overflow-x-clip px-4 pb-10 pt-6 sm:px-6 sm:pt-8 lg:px-8"
           id="main-content"
           tabIndex={-1}
         >

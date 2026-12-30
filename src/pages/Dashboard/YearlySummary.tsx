@@ -8,6 +8,7 @@ import { Card } from '../../components/ui/Card';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { Field } from '../../components/ui/Field';
 import { Select } from '../../components/ui/Select';
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '../../components/ui/Table';
 
 export function YearlySummary({
   entries,
@@ -60,47 +61,45 @@ export function YearlySummary({
         {rows.length === 0 ? (
           <EmptyState
             icon={<CalendarRange className="h-10 w-10" />}
-            title={`No hay registros para el año ${year}.`}
+            title={`No hay cargas para el año ${year}.`}
           />
         ) : (
           <Card className="overflow-hidden">
-            <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Resumen anual" tabIndex={0}>
-              <table className="w-full text-left text-sm">
-                <thead>
-                  <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
-                    <th scope="col" className="px-4 py-3 font-medium">Mes</th>
-                    <th scope="col" className="px-4 py-3 text-right font-medium">Horas</th>
-                    <th scope="col" className="px-4 py-3 text-right font-medium">USD</th>
+            <Table label="Resumen anual">
+                <TableHead>
+                  <tr>
+                    <TableHeaderCell>Mes</TableHeaderCell>
+                    <TableHeaderCell className="text-right">Horas</TableHeaderCell>
+                    <TableHeaderCell className="text-right">USD</TableHeaderCell>
                   </tr>
-                </thead>
-                <tbody>
+                </TableHead>
+                <TableBody>
                   {rows.map((row) => (
-                    <tr key={row.month} className="border-b border-stroke hover:bg-surface-raised">
-                      <td className="px-4 py-3 font-medium text-ink">
+                    <TableRow key={row.month}>
+                      <TableCell className="font-medium">
                         {MONTH_NAMES[row.month - 1]}
-                      </td>
-                      <td className="px-4 py-3 text-right text-ink-muted">
+                      </TableCell>
+                      <TableCell className="text-right font-mono tabular-nums text-ink-muted">
                         {formatHours(row.hours)}
-                      </td>
-                      <td className="px-4 py-3 text-right text-ink-muted">
+                      </TableCell>
+                      <TableCell className="text-right font-mono tabular-nums text-ink-muted">
                         {formatUsd(row.usd)}
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                  <tr className="border-t-2 border-stroke bg-surface-raised">
-                    <td className="px-4 py-3 text-sm font-semibold text-ink">
+                  <TableRow className="border-t-2 border-stroke bg-surface-raised">
+                    <TableCell className="font-semibold">
                       Total {year}
-                    </td>
-                    <td className="px-4 py-3 text-right text-sm font-semibold text-ink">
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-semibold tabular-nums">
                       {formatHours(annualHours)}
-                    </td>
-                    <td className="px-4 py-3 text-right text-sm font-semibold text-ink">
+                    </TableCell>
+                    <TableCell className="text-right font-mono font-semibold tabular-nums">
                       {formatUsd(annualUsd)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                    </TableCell>
+                  </TableRow>
+                </TableBody>
+            </Table>
           </Card>
         )}
       </div>

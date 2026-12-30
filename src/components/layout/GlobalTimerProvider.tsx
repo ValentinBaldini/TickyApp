@@ -341,7 +341,7 @@ export function GlobalTimerProvider({ children }: { children: ReactNode }) {
             >
               <span className="min-w-0">
                 <span className="block font-semibold">{ticket.code} · {projectMap.get(ticket.projectId)?.name}</span>
-                <span className="block truncate text-xs font-normal text-ink-muted">{ticket.title}</span>
+                <span className="block break-words text-sm font-normal text-ink-muted">{ticket.title}</span>
               </span>
             </Button>
           ))}

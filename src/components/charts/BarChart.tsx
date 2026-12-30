@@ -16,7 +16,7 @@ export function BarChart({
       {data.map((item) => (
         <div key={item.label}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
-            <span className="truncate text-ink-muted">{item.label}</span>
+            <span className="min-w-0 flex-1 break-words text-ink-muted">{item.label}</span>
             <span className="shrink-0 font-medium text-ink">
               {formatValue(item.value)}
             </span>

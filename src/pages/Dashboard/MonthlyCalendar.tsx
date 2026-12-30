@@ -37,11 +37,11 @@ export function MonthlyCalendar({
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="text-sm text-ink-muted">{days.length} días · <span className="font-mono text-ink">{formatHours(monthHours)}</span> registradas</p>
+        <p className="text-sm text-ink-muted">{days.length} días · <span className="font-mono text-ink">{formatHours(monthHours)}</span> cargadas</p>
         <p className="text-xs text-ink-muted">Cada cuadro indica las horas de ese día</p>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1.5 sm:gap-2" aria-label={`Actividad diaria de ${new Date(year, month - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' })}`}>
-        {DAY_NAMES.map((name) => <p key={name} className="text-center text-[10px] font-semibold uppercase tracking-wide text-ink-muted sm:text-xs">{name}</p>)}
+        {DAY_NAMES.map((name) => <p key={name} className="text-center text-xs font-semibold uppercase tracking-wide text-ink-muted">{name}</p>)}
         {Array.from({ length: offset }, (_, index) => <span key={`spacer-${index}`} aria-hidden="true" />)}
         {days.map((date) => {
           const iso = localDateToIso(date);
@@ -50,9 +50,9 @@ export function MonthlyCalendar({
           const status = hours === 0 ? 'sin actividad' : hours >= dailyTargetHours ? 'meta diaria cumplida' : 'actividad registrada';
           const label = `${date.toLocaleDateString('es-AR', { day: 'numeric', month: 'long' })}: ${formatHours(hours)}, ${status}`;
           return <div key={iso} role="img" aria-label={label} title={label}>
-            <Card className={`grid aspect-square min-h-10 content-between border p-1.5 text-ink sm:min-h-14 sm:p-2 ${fills[level]} ${iso === today ? '!border-2 !border-focus' : ''}`}>
+            <Card className={`grid h-full min-h-16 min-w-0 content-between border p-1 text-ink sm:p-2 ${fills[level]} ${iso === today ? '!border-2 !border-focus' : ''}`}>
               <p className="text-xs font-bold sm:text-sm">{date.getDate()}</p>
-              <p className="truncate font-mono text-[9px] font-medium sm:text-xs">{hours > 0 ? formatHours(hours) : '—'}</p>
+              <p className="min-w-0 break-words font-mono text-xs font-medium leading-tight">{hours > 0 ? formatHours(hours) : '—'}</p>
             </Card>
           </div>;
         })}

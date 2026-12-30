@@ -140,6 +140,18 @@ body {
 }
 
 @layer components {
+  .ticky-page-title {
+    @apply text-2xl font-bold tracking-tight text-ink sm:text-3xl;
+  }
+
+  .ticky-section-title {
+    @apply text-xl font-semibold text-ink;
+  }
+
+  .ticky-card-title {
+    @apply text-lg font-semibold text-ink;
+  }
+
   .ticky-table {
     border-collapse: separate;
     border-spacing: 0;
@@ -156,9 +168,9 @@ body {
     padding: 0.75rem 1rem;
     font-size: 0.75rem;
     font-weight: 600;
+    line-height: 1.25;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    white-space: nowrap;
   }
 
   .ticky-table-cell {

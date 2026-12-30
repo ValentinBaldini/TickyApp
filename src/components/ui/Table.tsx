@@ -10,7 +10,7 @@ type CellProps = HTMLAttributes<HTMLTableCellElement> & {
 
 export function Table({ className, label = 'Tabla', ...rest }: TableProps & { label?: string }) {
   return (
-    <div className="max-w-full overflow-x-auto" role="region" aria-label={label} tabIndex={0}>
+    <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label={label} tabIndex={0}>
       <table className={cn('ticky-table w-full text-left text-sm', className)} {...rest} />
     </div>
   );

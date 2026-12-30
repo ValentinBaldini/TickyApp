@@ -243,7 +243,7 @@ export function TimeEntryForm({
                 {...form.register('hourlyRate')}
               />
             </Field>
-            <p className="mt-1 text-xs text-ink-muted">Se completa con la tarifa predeterminada y se guarda en esta carga.</p>
+            <p className="mt-1 text-xs text-ink-muted">Si hay una tarifa predeterminada, se completa automáticamente. El valor se guarda en esta carga.</p>
           </div>
         ) : null}
       </div>

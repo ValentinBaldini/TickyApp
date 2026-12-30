@@ -24,6 +24,7 @@ import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { useGlobalTimer } from '../../hooks/useGlobalTimer';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '../../components/ui/Table';
 import { TicketFormModal } from './TicketFormModal';
 
 const PAGE_SIZE = 20;
@@ -123,7 +124,7 @@ export default function TicketsPage() {
         style={{ backgroundColor: `color-mix(in srgb, ${color} 18%, var(--ticky-surface))` }}
       >
         <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
-        <span className="min-w-0 truncate">{project.name}</span>
+        <span className="min-w-0 break-words">{project.name}</span>
       </span>
     );
   };
@@ -178,8 +179,7 @@ export default function TicketsPage() {
     <section aria-labelledby="tickets-heading" className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-1 text-xs font-semibold uppercase tracking-[0.14em] text-brand">Organización</p>
-          <h1 id="tickets-heading" className="font-display text-2xl font-bold text-ink sm:text-3xl">Tickets</h1>
+          <h1 id="tickets-heading" className="ticky-page-title">Tickets</h1>
           <p className="mt-1 text-sm text-ink-muted">Elegí un ticket y empezá a registrar tu tiempo.</p>
         </div>
         <Button onClick={openCreate} disabled={!canCreateTicket}>
@@ -216,8 +216,7 @@ export default function TicketsPage() {
       ) : (
         <>
           <Card className="hidden min-w-0 overflow-hidden sm:block">
-            <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Tabla de tickets" tabIndex={0}>
-              <table className="ticky-table w-full min-w-[920px] table-fixed text-left text-sm">
+            <Table label="Tabla de tickets" className="min-w-[920px] table-fixed">
                 <colgroup>
                   <col className="w-1/4" />
                   <col className="w-[24%]" />
@@ -225,52 +224,51 @@ export default function TicketsPage() {
                   <col className="w-[14%]" />
                   <col className="w-1/4" />
                 </colgroup>
-                <thead className="ticky-table-head">
+                <TableHead>
                   <tr>
-                    <th scope="col" className="ticky-table-header-cell">Ticket</th>
-                    <th scope="col" className="ticky-table-header-cell">Proyecto</th>
-                    <th scope="col" className="ticky-table-header-cell">Estado</th>
-                    <th scope="col" className="ticky-table-header-cell text-right">Horas acumuladas</th>
-                    <th scope="col" className="ticky-table-header-cell text-right">Acciones</th>
+                    <TableHeaderCell>Ticket</TableHeaderCell>
+                    <TableHeaderCell>Proyecto</TableHeaderCell>
+                    <TableHeaderCell>Estado</TableHeaderCell>
+                    <TableHeaderCell className="text-right">Horas acumuladas</TableHeaderCell>
+                    <TableHeaderCell className="text-right">Acciones</TableHeaderCell>
                   </tr>
-                </thead>
-                <tbody className="ticky-table-body">
+                </TableHead>
+                <TableBody>
                   {pageTickets.map((ticket) => (
-                    <tr className="ticky-table-row" key={ticket.id}>
-                      <td className="ticky-table-cell">
+                    <TableRow key={ticket.id}>
+                      <TableCell>
                         <div className="flex min-w-0 max-w-sm items-center gap-2.5">
                           <Badge tone="neutral">{ticket.code}</Badge>
-                          <span className="min-w-0 flex-1 truncate font-medium">{ticket.title}</span>
+                          <span className="min-w-0 flex-1 break-words font-medium">{ticket.title}</span>
                         </div>
-                      </td>
-                      <td className="ticky-table-cell">{renderProjectChip(ticket)}</td>
-                      <td className="ticky-table-cell">
+                      </TableCell>
+                      <TableCell>{renderProjectChip(ticket)}</TableCell>
+                      <TableCell>
                         <Badge tone={ticket.active ? 'success' : 'muted'}>{ticket.active ? 'Activo' : 'Inactivo'}</Badge>
-                      </td>
-                      <td className="ticky-table-cell text-right font-mono tabular-nums">{formatHours(hoursByTicket.get(ticket.id) ?? 0)}</td>
-                      <td className="ticky-table-cell">{renderTicketActions(ticket)}</td>
-                    </tr>
+                      </TableCell>
+                      <TableCell className="text-right font-mono tabular-nums">{formatHours(hoursByTicket.get(ticket.id) ?? 0)}</TableCell>
+                      <TableCell>{renderTicketActions(ticket)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </TableBody>
+            </Table>
           </Card>
 
           <div className="grid gap-3 sm:hidden">
             {pageTickets.map((ticket) => (
               <Card key={ticket.id} className="min-w-0 p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 basis-40">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge tone="neutral">{ticket.code}</Badge>
                       <Badge tone={ticket.active ? 'success' : 'muted'}>{ticket.active ? 'Activo' : 'Inactivo'}</Badge>
                     </div>
-                    <h2 className="mt-2 truncate font-semibold text-ink">{ticket.title}</h2>
+                    <h2 className="ticky-card-title mt-2 break-words">{ticket.title}</h2>
                     <div className="mt-2">{renderProjectChip(ticket)}</div>
                   </div>
-                  <div className="shrink-0 text-right">
+                  <div className="ml-auto shrink-0 text-right">
                     <p className="font-mono text-lg font-bold tabular-nums text-ink">{formatHours(hoursByTicket.get(ticket.id) ?? 0)}</p>
-                    <p className="text-[11px] text-ink-muted">acumuladas</p>
+                    <p className="text-xs text-ink-muted">acumuladas</p>
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-stroke pt-3">

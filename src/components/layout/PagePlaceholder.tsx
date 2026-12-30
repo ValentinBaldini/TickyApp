@@ -12,7 +12,7 @@ export function PagePlaceholder({
 }) {
   return (
     <div>
-      <h1 className="mb-6 text-xl font-bold text-ink">{title}</h1>
+      <h1 className="ticky-page-title mb-6">{title}</h1>
       <EmptyState
         icon={icon}
         title="Pantalla en construcción"

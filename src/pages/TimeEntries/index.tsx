@@ -26,17 +26,18 @@ import { Field } from '../../components/ui/Field';
 import { Input } from '../../components/ui/Input';
 import { Modal } from '../../components/ui/Modal';
 import { Select } from '../../components/ui/Select';
+import { Table, TableBody, TableCell, TableHead, TableHeaderCell, TableRow } from '../../components/ui/Table';
 import { TimeEntryForm } from './TimeEntryForm';
 import { TimerStartButton } from '../../components/layout/TimerStartButton';
 
-const tableHeaders = [
-  'Fecha',
-  'Proyecto',
-  'Ticket',
-  'Horas',
-  'USD/h',
-  'Total USD',
-  'Descripción',
+const tableHeaders: Array<{ label: string; numeric?: boolean }> = [
+  { label: 'Fecha' },
+  { label: 'Proyecto' },
+  { label: 'Ticket' },
+  { label: 'Horas', numeric: true },
+  { label: 'USD/h', numeric: true },
+  { label: 'Total USD', numeric: true },
+  { label: 'Descripción' },
 ];
 
 type SortField = 'date' | 'project' | 'ticket' | 'hours' | 'total';
@@ -162,16 +163,16 @@ export default function TimeEntriesPage() {
     return (
       <div className="flex items-center justify-center py-24 text-ink-muted">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-        Cargando cargas…
+        Cargando horas…
       </div>
     );
   }
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 pt-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-ink">Cargas</h1>
+          <h1 className="ticky-page-title">Cargas</h1>
           <p className="mt-1 text-sm text-ink-muted">
             Registrá las horas trabajadas por ticket.
           </p>
@@ -204,7 +205,7 @@ export default function TimeEntriesPage() {
       ) : (
         <>
           <Card className="p-4 sm:p-5">
-            <h2 className="mb-4 font-display text-base font-semibold text-ink">
+            <h2 className="ticky-card-title mb-4">
               Registrar horas
             </h2>
             <TimeEntryForm
@@ -220,7 +221,7 @@ export default function TimeEntriesPage() {
 
           <div className="mt-8">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-display text-lg font-semibold text-ink">
+              <h2 className="ticky-section-title">
                 Historial de cargas
               </h2>
               {entries.length > 0 && (
@@ -235,7 +236,7 @@ export default function TimeEntriesPage() {
             {entries.length === 0 ? (
               <EmptyState
                 icon={<Clock className="h-10 w-10" />}
-                title="Todavía no hay cargas de horas."
+                title="Todavía no hay cargas."
                 description="La primera carga que registres va a aparecer acá."
               />
             ) : (
@@ -324,8 +325,7 @@ export default function TimeEntriesPage() {
                 ) : (
                   <>
                 <Card className="hidden overflow-hidden sm:block">
-                <div className="min-w-0 max-w-full overflow-x-auto" role="region" aria-label="Tabla de cargas" tabIndex={0}>
-                  <table className="w-full min-w-[1000px] table-fixed text-left text-sm">
+                <Table label="Tabla de cargas" className="min-w-[1000px] table-fixed">
                     <colgroup>
                       <col className="w-[12%]" />
                       <col className="w-[16%]" />
@@ -336,19 +336,19 @@ export default function TimeEntriesPage() {
                       <col className="w-[15%]" />
                       <col className="w-[9%]" />
                     </colgroup>
-                    <thead>
-                      <tr className="border-b border-stroke bg-surface-raised text-xs uppercase tracking-wide text-ink-muted">
+                    <TableHead>
+                      <tr>
                         {tableHeaders.map((header) => (
-                          <th key={header} scope="col" className="px-4 py-3 font-medium">
-                            {header}
-                          </th>
+                          <TableHeaderCell key={header.label} className={header.numeric ? 'text-right' : undefined}>
+                            {header.label}
+                          </TableHeaderCell>
                         ))}
-                        <th scope="col" className="px-4 py-3 text-right font-medium">
+                        <TableHeaderCell className="text-right">
                           Acciones
-                        </th>
+                        </TableHeaderCell>
                       </tr>
-                    </thead>
-                    <tbody className="divide-y divide-stroke">
+                    </TableHead>
+                    <TableBody>
                       {pageGroups.map((group) => (
                         <Fragment key={group.date}>
                         <tr className="border-b border-stroke bg-surface-raised">
@@ -361,23 +361,22 @@ export default function TimeEntriesPage() {
                         const project = projectMap.get(ticket?.projectId ?? '');
                         const monthIsClosed = isDateInClosedMonth(entry.date, closures);
                         return (
-                          <tr key={entry.id} className="hover:bg-surface-raised">
-                            <td className="px-4 py-3 whitespace-nowrap text-ink">
+                          <TableRow key={entry.id}>
+                            <TableCell className="whitespace-nowrap">
                               <span className="inline-flex items-center gap-1.5">
                                 {formatDate(entry.date)}
                                 {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-warning" aria-label="Mes cerrado" /> : null}
                               </span>
-                            </td>
-                            <td className="px-4 py-3 text-ink-muted">
+                            </TableCell>
+                            <TableCell className="text-ink-muted">
                               {project?.name ?? '—'}
-                            </td>
-                            <td className="px-4 py-3">
+                            </TableCell>
+                            <TableCell>
                               {ticket ? (
                                 <div className="flex flex-col">
                                   <Badge tone="neutral">{ticket.code}</Badge>
                                   <span
-                                    className="mt-1 max-w-[220px] truncate text-xs text-ink-muted"
-                                    title={ticket.title}
+                                    className="mt-1 break-words text-sm text-ink-muted"
                                   >
                                     {ticket.title}
                                   </span>
@@ -385,29 +384,28 @@ export default function TimeEntriesPage() {
                               ) : (
                                 '—'
                               )}
-                            </td>
-                            <td className="px-4 py-3 whitespace-nowrap font-medium text-ink">
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap text-right font-mono font-medium tabular-nums">
                               {formatHours(entry.hours)}
-                            </td>
-                            <td className="px-4 py-3 whitespace-nowrap text-ink-muted">
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap text-right font-mono tabular-nums text-ink-muted">
                               {formatUsd(entry.hourlyRate)}
-                            </td>
-                            <td className="px-4 py-3 whitespace-nowrap font-medium text-ink">
+                            </TableCell>
+                            <TableCell className="whitespace-nowrap text-right font-mono font-medium tabular-nums">
                               {formatUsd(calculateEntryTotal(entry))}
-                            </td>
-                            <td className="max-w-[240px] px-4 py-3">
+                            </TableCell>
+                            <TableCell className="max-w-[240px]">
                               {entry.description ? (
                                 <span
-                                  className="block truncate text-ink-muted"
-                                  title={entry.description}
+                                  className="block break-words text-ink-muted"
                                 >
                                   {entry.description}
                                 </span>
                               ) : (
                                 <span className="text-stroke">—</span>
                               )}
-                            </td>
-                            <td className="px-4 py-3">
+                            </TableCell>
+                            <TableCell>
                               <div className="flex items-center justify-end gap-1">
                                 <Button
                                   variant="ghost"
@@ -431,15 +429,14 @@ export default function TimeEntriesPage() {
                                   <span className="sr-only">Eliminar</span>
                                 </Button>
                               </div>
-                            </td>
-                          </tr>
+                            </TableCell>
+                          </TableRow>
                         );
                         })}
                         </Fragment>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </TableBody>
+                </Table>
               </Card>
 
               <div className="grid gap-3 sm:hidden">
@@ -468,7 +465,7 @@ export default function TimeEntriesPage() {
                             {monthIsClosed ? <Lock className="h-3.5 w-3.5 text-warning" aria-label="Mes cerrado" /> : null}
                           </div>
                           {ticket?.title ? (
-                            <p className="mt-2 truncate text-sm font-medium text-ink">
+                            <p className="mt-2 break-words text-sm font-medium text-ink">
                               {ticket.title}
                             </p>
                           ) : null}
@@ -476,7 +473,7 @@ export default function TimeEntriesPage() {
                             {project?.name ?? '—'}
                           </p>
                           {entry.description ? (
-                            <p className="mt-2 line-clamp-2 text-xs text-ink-muted">
+                            <p className="mt-2 break-words text-sm text-ink-muted">
                               {entry.description}
                             </p>
                           ) : null}
