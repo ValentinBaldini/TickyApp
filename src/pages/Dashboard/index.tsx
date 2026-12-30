@@ -27,11 +27,13 @@ import { formatHours, formatUsd } from "../../utils/currency";
 import { MONTH_NAMES, todayISO } from "../../utils/dates";
 import { collator } from "../../utils/collator";
 import { monthlyClosureId } from "../../utils/monthlyClosures";
+import { getProjectColor } from "../../utils/ticketPresentation";
 import {
   getDefaultDashboardPeriod,
   sumHoursForDate,
 } from "../../utils/dashboardPeriod";
 import { Badge } from "../../components/ui/Badge";
+import { TicketCodeBadge } from "../../components/ui/TicketCodeBadge";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
 import { Field } from "../../components/ui/Field";
@@ -456,8 +458,9 @@ export default function DashboardPage() {
                   </>
                 ) : (
                   <Button
-                    variant="secondary"
-                    size="sm"
+                    variant="primary"
+                    size="md"
+                    className="shadow-raised"
                     onClick={() => setClosureAction("close")}
                   >
                     <Lock className="size-4" />
@@ -544,7 +547,7 @@ export default function DashboardPage() {
                   {month === 0
                     ? "Mes con actividad más reciente del año"
                     : `${MONTH_NAMES[calendarMonth - 1]} ${year}`}{" "}
-                  · intensidad según horas cargadas
+                  · color según avance hacia la meta diaria
                 </p>
               </div>
             </div>
@@ -565,6 +568,7 @@ export default function DashboardPage() {
                 data={projectRows.map((row) => ({
                   label: row.project.name,
                   value: row.hours,
+                  color: getProjectColor(row.project.id, row.project.color),
                 }))}
                 formatValue={formatHours}
                 color="bg-activity"
@@ -628,7 +632,7 @@ export default function DashboardPage() {
                   {ticketRows.map(({ ticket, hours, usd }) => (
                     <TableRow key={ticket.id}>
                       <TableCell>
-                        <Badge tone="neutral">{ticket.code}</Badge>
+                        <TicketCodeBadge code={ticket.code} projectId={ticket.projectId} projectColor={projectMap.get(ticket.projectId)?.color} />
                         <span className="ml-2">{ticket.title}</span>
                       </TableCell>
                       <TableCell className="text-ink-muted">

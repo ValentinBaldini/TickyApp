@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { PROJECT_COLORS } from '../constants/projectColors.ts';
 import type { TimerSession } from '../types/timerSession';
 
 const projectRecordSchema = z.object({
   id: z.string(),
   name: z.string(),
+  color: z.enum(PROJECT_COLORS).optional(),
   active: z.boolean(),
   createdAt: z.string(),
 });

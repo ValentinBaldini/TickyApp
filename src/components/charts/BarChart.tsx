@@ -5,7 +5,7 @@ export function BarChart({
   formatValue,
   color = 'bg-activity',
 }: {
-  data: Array<{ label: string; value: number }>;
+  data: Array<{ label: string; value: number; color?: string }>;
   formatValue: (value: number) => string;
   color?: string;
 }) {
@@ -26,6 +26,7 @@ export function BarChart({
               className={cn('h-full rounded-full transition-all', color)}
               style={{
                 width: `${max > 0 ? Math.round((item.value / max) * 100) : 0}%`,
+                backgroundColor: item.color,
               }}
             />
           </div>

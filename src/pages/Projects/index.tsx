@@ -148,7 +148,7 @@ export default function ProjectsPage() {
               usd: 0,
               ticketCount: 0,
             };
-            const color = getProjectColor(project.id);
+            const color = getProjectColor(project.id, project.color);
 
             return (
               <Card

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { PROJECT_COLORS } from '../src/constants/projectColors.ts';
 import { getProjectColor, getTicketHours } from '../src/utils/ticketPresentation.ts';
 
 test('el color de proyecto es determinista y pertenece a la paleta accesible de diez tonos', () => {
@@ -7,6 +8,13 @@ test('el color de proyecto es determinista y pertenece a la paleta accesible de 
   assert.equal(getProjectColor('project-123'), color);
   assert.match(color, /^#[0-9A-F]{6}$/);
   assert.notEqual(getProjectColor('project-123'), getProjectColor('project-124'));
+});
+
+test('permite elegir uno de diez colores y conserva el color automático como respaldo', () => {
+  assert.equal(PROJECT_COLORS.length, 10);
+  assert.equal(new Set(PROJECT_COLORS).size, 10);
+  assert.equal(getProjectColor('project-123', PROJECT_COLORS[4]), PROJECT_COLORS[4]);
+  assert.equal(getProjectColor('project-123', '#123456'), getProjectColor('project-123'));
 });
 
 test('suma horas de todas las cargas por ticket y deja tickets sin cargas en cero', () => {

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cn } from '../../utils/cn';
 
 export type BadgeTone = 'success' | 'muted' | 'neutral' | 'project' | 'timer' | 'warning' | 'danger' | 'info';
@@ -18,13 +18,15 @@ export function Badge({
   tone = 'neutral',
   children,
   className,
+  style,
 }: {
   tone?: BadgeTone;
   children: ReactNode;
   className?: string;
+  style?: CSSProperties;
 }) {
   return (
-    <span className={cn('inline-flex items-center rounded-full border-outline border-transparent px-2.5 py-0.5 text-xs font-semibold', toneClasses[tone], className)}>
+    <span className={cn('inline-flex items-center rounded-full border-outline border-transparent px-2.5 py-0.5 text-xs font-semibold', toneClasses[tone], className)} style={style}>
       {children}
     </span>
   );

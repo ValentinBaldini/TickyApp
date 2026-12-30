@@ -18,6 +18,7 @@ import { groupTimeEntriesByDate } from '../../utils/timeEntryGroups';
 import { isDateInClosedMonth } from '../../utils/monthlyClosures';
 import { collator } from '../../utils/collator';
 import { Badge } from '../../components/ui/Badge';
+import { TicketCodeBadge } from '../../components/ui/TicketCodeBadge';
 import { Button } from '../../components/ui/Button';
 import { Card } from '../../components/ui/Card';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -372,7 +373,7 @@ export default function TimeEntriesPage() {
                             <TableCell>
                               {ticket ? (
                                 <div className="flex flex-col">
-                                  <Badge tone="neutral">{ticket.code}</Badge>
+                                  <TicketCodeBadge code={ticket.code} projectId={ticket.projectId} projectColor={project?.color} />
                                   <span
                                     className="mt-1 break-words text-sm text-ink-muted"
                                   >
@@ -454,9 +455,11 @@ export default function TimeEntriesPage() {
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <Badge tone="neutral">
-                              {ticket?.code ?? 'Sin ticket'}
-                            </Badge>
+                            {ticket ? (
+                              <TicketCodeBadge code={ticket.code} projectId={ticket.projectId} projectColor={project?.color} />
+                            ) : (
+                              <Badge tone="neutral">Sin ticket</Badge>
+                            )}
                             <span className="text-xs font-medium text-ink-muted">
                               {formatDate(entry.date)}
                             </span>

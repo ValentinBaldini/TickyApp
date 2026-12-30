@@ -8,6 +8,7 @@ import {
   calculateProjectTotals,
 } from '../../utils/calculations';
 import { formatHours, formatUsd } from '../../utils/currency';
+import { getProjectColor } from '../../utils/ticketPresentation';
 import { MONTH_NAMES } from '../../utils/dates';
 import { Card } from '../../components/ui/Card';
 
@@ -47,10 +48,10 @@ export function ChartsSection({
     return [...totals.entries()]
       .map(([projectId, values]) => {
         const project = projectMap.get(projectId);
-        return project ? { label: project.name, hours: values.hours } : null;
+        return project ? { label: project.name, hours: values.hours, color: getProjectColor(project.id, project.color) } : null;
       })
       .filter(
-        (row): row is { label: string; hours: number } => row !== null,
+        (row): row is NonNullable<typeof row> => row !== null,
       )
       .sort((a, b) => b.hours - a.hours);
   }, [yearEntries, tickets, projectMap]);
@@ -89,7 +90,7 @@ export function ChartsSection({
           Horas por proyecto
         </h3>
         <BarChart
-          data={projectRows.map((row) => ({ label: row.label, value: row.hours }))}
+          data={projectRows.map((row) => ({ label: row.label, value: row.hours, color: row.color }))}
           formatValue={formatHours}
           color="bg-activity"
         />

@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { Project } from '../types/project';
+import type { ProjectColor } from '../constants/projectColors';
 import type { Ticket } from '../types/ticket';
 import type { TimeEntry } from '../types/timeEntry';
 import type { Settings } from '../types/settings';
@@ -52,11 +53,12 @@ export const SETTINGS_ID = 'app';
 
 // ---------------------------------------------------------------- projects
 
-export async function createProject(data: { name: string }): Promise<Project> {
+export async function createProject(data: { name: string; color: ProjectColor }): Promise<Project> {
   const now = new Date().toISOString();
   const project: Project = {
     id: generateId(),
     name: data.name.trim(),
+    color: data.color,
     active: true,
     createdAt: now,
   };
@@ -66,7 +68,7 @@ export async function createProject(data: { name: string }): Promise<Project> {
 
 export async function updateProject(
   id: string,
-  data: Partial<Pick<Project, 'name' | 'active'>>,
+  data: Partial<Pick<Project, 'name' | 'color' | 'active'>>,
 ): Promise<void> {
   await db.projects.update(id, data);
 }

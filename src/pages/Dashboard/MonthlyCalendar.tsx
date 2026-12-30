@@ -32,7 +32,7 @@ export function MonthlyCalendar({
   ), [year, month]);
   const monthHours = days.reduce((total, day) => total + (hoursByDate.get(localDateToIso(day)) ?? 0), 0);
   const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
-  const fills = ['bg-surface-raised', 'bg-activity/20', 'bg-activity/40', 'bg-activity/65', 'bg-activity'];
+  const fills = ['bg-surface-raised', 'bg-activity/20', 'bg-activity/40', 'bg-activity/65', 'bg-success-subtle text-success ring-1 ring-inset ring-success/50'];
 
   return (
     <>

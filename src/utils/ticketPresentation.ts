@@ -1,19 +1,9 @@
 import type { TimeEntry } from '../types/timeEntry';
+import { isProjectColor, PROJECT_COLORS } from '../constants/projectColors.ts';
+import type { ProjectColor } from '../constants/projectColors.ts';
 
-const PROJECT_COLORS = [
-  '#FF6B35',
-  '#F4B942',
-  '#86B89A',
-  '#5BA89B',
-  '#74A9CF',
-  '#687FBD',
-  '#9A83C5',
-  '#B079A0',
-  '#D88692',
-  '#C97A55',
-] as const;
-
-export function getProjectColor(projectId: string): string {
+export function getProjectColor(projectId: string, selectedColor?: string): ProjectColor {
+  if (isProjectColor(selectedColor)) return selectedColor;
   let hash = 2166136261;
   for (let index = 0; index < projectId.length; index += 1) {
     hash ^= projectId.charCodeAt(index);
